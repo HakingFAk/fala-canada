@@ -60,7 +60,7 @@ npm install --legacy-peer-deps
 npm run build    # gera ../docs
 ```
 
-Faça commit e push da pasta `docs/`. O `index.html` da raiz só redireciona para `docs/`, então o link `https://hakingfak.github.io/fala-canada/` continua funcionando. Opcional: em **Settings → Pages**, troque a pasta para `/docs` e o app abre direto, sem o `/docs/` no endereço.
+Faça commit e push da pasta `docs/`. O `index.html` da raiz só redireciona para `docs/`, então o link `https://hakingfak.github.io/fala-canada/` continua funcionando. Deixe o GitHub Pages servindo a raiz da branch `main`: quem instalou o app usa o endereço com `/docs/`.
 
 ### 3. Convidar pessoas
 
