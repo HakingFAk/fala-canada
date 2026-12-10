@@ -5,6 +5,7 @@ Aplicativo para estudar **inglês e francês** com foco em imigrar e viver no Ca
 - provas oficiais: CELPIP, IELTS e PTE; TEF e TCF;
 - Express Entry e cidadania;
 - aeroporto, primeiros meses, vida diária e trabalho;
+- **Guia canadense**: como os canadenses e os quebequenses realmente falam e escrevem (ortografia canadense, vocabulário local, e-mails de trabalho, impostos e gorjeta, francês do Québec, Lei 96);
 - níveis do básico ao avançado.
 
 A tutora de IA, Clara, conversa com você, corrige a pronúncia e explica os erros. Também há vídeo-aulas, simulados e revisão espaçada.
@@ -12,30 +13,69 @@ A tutora de IA, Clara, conversa com você, corrige a pronúncia e explica os err
 ## Como usar
 
 1. Abra o link do app no navegador: Chrome no Android ou no computador, Safari no iPhone.
-2. Na primeira vez, cole a sua **chave da API da Claude**, criada em console.anthropic.com.
-3. No celular, adicione o app à tela inicial:
-   - **Android:** menu ⋮ → "Adicionar à tela inicial".
-   - **iPhone:** Compartilhar → "Adicionar à Tela de Início".
+2. Em **Ajustes → Acesso à tutora**, entre com o **código de convite** que você recebeu. Lições, vídeo-aulas, guia e revisão funcionam sem convite.
+3. Em **Ajustes → Baixar o app no celular**, toque em **Baixar o app** para instalar na tela inicial. O app passa a abrir em tela cheia e funciona sem internet (menos a tutora).
 
-### Privacidade
+## Como o app é organizado
 
-- **Cada pessoa usa a própria chave**, e os custos ficam na conta dela.
-- A chave e o progresso ficam salvos só no navegador de quem usa.
-- A chave é enviada apenas para `api.anthropic.com`.
-- Enquanto você fala, o app **não transcreve** sua voz em texto. Um reconhecedor de sons roda no seu aparelho e envia para a tutora apenas os fonemas (IPA). Assim, os erros de pronúncia não são corrigidos automaticamente antes da avaliação.
+| Pasta | O que é | Linguagem |
+|---|---|---|
+| `web/` | Front-end (Vite) | TypeScript, CSS |
+| `server/` | Servidor da tutora (Cloudflare Workers) | TypeScript |
+| `docs/` | Site pronto, gerado por `npm run build` em `web/` e publicado no GitHub Pages | — |
 
-### Reconhecedor de sons
+A chave da Claude fica **só no servidor**. O navegador fala com o servidor usando um token de sessão, recebido em troca do código de convite. Veja [SECURITY.md](SECURITY.md).
 
-Na primeira vez que você usar o microfone, o app baixa cerca de 240 MB, que ficam guardados no navegador. Use Wi-Fi. Se a sua rede bloquear o download, vá em **Ajustes → Diagnóstico de conexão**.
+## Para o dono do app
 
-## Arquivos
+### 1. Publicar o servidor (uma vez)
 
-| Arquivo | O que é |
-|---|---|
-| `index.html` | O app inteiro em um único arquivo |
-| `manifest.webmanifest`, `icon-*.png` | Nome e ícones para instalar na tela inicial |
-| `.nojekyll` | Faz o GitHub Pages servir os arquivos como estão |
+Requisitos: uma conta gratuita da Cloudflare e Node.js 20 ou mais novo.
 
-Publicado com GitHub Pages a partir da branch `main`. Para atualizar o app, substitua o `index.html` e faça um commit.
+```bash
+cd server
+npm install --legacy-peer-deps
+npx wrangler kv namespace create FC_KV   # copie o id para o wrangler.toml
+npx wrangler secret put SESSION_SECRET   # cole um texto aleatório com 40+ caracteres
+npx wrangler deploy
+```
+
+No painel da Cloudflare (Workers → fala-canada-api → Settings → Variables and Secrets), adicione dois segredos:
+
+- `ANTHROPIC_API_KEY`: a sua chave da Claude;
+- `ADMIN_PASSWORD`: a senha do Painel do dono, com 10 ou mais caracteres.
+
+Os limites de gasto ficam no `wrangler.toml`:
+
+- `DEFAULT_DAILY_USD`: limite diário de cada pessoa;
+- `GLOBAL_DAILY_USD`: limite diário somando todo mundo.
+
+### 2. Publicar o site
+
+```bash
+cd web
+npm install --legacy-peer-deps
+# em web/.env.production: VITE_API_BASE=https://fala-canada-api.<seu-subdominio>.workers.dev
+npm run build    # gera ../docs
+```
+
+Faça commit e push da pasta `docs/`. No GitHub, em **Settings → Pages**, a origem deve ser a branch `main`, pasta `/docs`.
+
+### 3. Convidar pessoas
+
+Abra o app, vá em **Ajustes → Painel do dono do app** e entre com a `ADMIN_PASSWORD`. Lá você:
+
+- cria um convite para cada pessoa, com o limite diário dela;
+- vê quanto cada pessoa gastou hoje;
+- desativa ou reativa convites.
+
+O código aparece **uma vez só**: copie e envie para a pessoa.
+
+### Testes
+
+```bash
+cd server && npm test          # testes do servidor (segurança, limites, convites)
+cd web && npx tsc --noEmit     # checagem de tipos do front-end
+```
 
 A Clara é uma pessoa fictícia; o retrato dela foi gerado por IA.
