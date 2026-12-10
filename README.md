@@ -37,6 +37,7 @@ cd server
 npm install --legacy-peer-deps
 npx wrangler kv namespace create FC_KV   # copie o id para o wrangler.toml
 npx wrangler secret put SESSION_SECRET   # cole um texto aleatório com 40+ caracteres
+# antes de publicar: em "Workers & Pages", crie o subdomínio workers.dev da conta (uma vez)
 npx wrangler deploy
 ```
 
@@ -59,7 +60,7 @@ npm install --legacy-peer-deps
 npm run build    # gera ../docs
 ```
 
-Faça commit e push da pasta `docs/`. No GitHub, em **Settings → Pages**, a origem deve ser a branch `main`, pasta `/docs`.
+Faça commit e push da pasta `docs/`. O `index.html` da raiz só redireciona para `docs/`, então o link `https://hakingfak.github.io/fala-canada/` continua funcionando. Opcional: em **Settings → Pages**, troque a pasta para `/docs` e o app abre direto, sem o `/docs/` no endereço.
 
 ### 3. Convidar pessoas
 

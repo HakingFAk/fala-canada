@@ -20,4 +20,4 @@ GLOBAL_DAILY_USD = "5.00"
 
 [[kv_namespaces]]
 binding = "FC_KV"
-id = "REPLACE_WITH_KV_ID"
+id = "75a067cdc58f460eb3f6a6db23e87c38"
