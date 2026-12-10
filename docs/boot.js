@@ -14,7 +14,7 @@
     h.textContent = "O app não carregou neste navegador";
     var p = document.createElement("p");
     p.className = "lede";
-    p.textContent = "Atualize o iPhone (Ajustes → Geral → Atualização de Software) ou abra o link no Safari ou no Chrome atualizados. Depois toque em recarregar.";
+    p.textContent = "No Brave, toque no ícone do leão e desligue os Escudos (Shields) para este site. Se não resolver, atualize o iPhone (Ajustes → Geral → Atualização de Software) ou abra o link no Safari. Depois toque em Recarregar.";
     var d = document.createElement("p");
     d.className = "src";
     d.textContent = "Detalhe para suporte: " + (detail || "tempo esgotado") + " · " + navigator.userAgent;
