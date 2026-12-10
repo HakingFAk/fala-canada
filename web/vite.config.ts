@@ -65,7 +65,8 @@ export default defineConfig(({ mode }) => {
     build: {
       outDir: "../docs",
       emptyOutDir: true,
-      target: "es2022",
+      // Safari/iOS 14 ou mais novo: o esbuild reescreve sintaxe nova para versões antigas.
+      target: ["es2020", "safari14", "chrome90", "firefox90"],
       sourcemap: false,
       chunkSizeWarningLimit: 1500,
     },

@@ -165,7 +165,7 @@ export function examVideo(k){const sc=[];
   sc.push({type:"recap",heading:"Para tirar nível 7",bullets:["Treine com o tempo da prova","Faça os simulados em Provas","Converse com a tutora no Simulado oral"],narration:"Para chegar ao NCLC 7, treine sempre com o tempo da prova. Use os simulados do app e converse com a tutora no simulado oral."});
   return{id:"e:"+k,title:f.name,kicker:"Provas · Vídeo-aula",scenes:sc}}
 export function grammarVideo(g,k){const sc=[];sc.push({type:"title",heading:g.t,pt:`Gramática · ${g.lv}`,bullets:[],narration:`Nesta vídeo-aula de gramática, nível ${g.lv}, o tema é: ${g.t}.`});
-  sc.push({type:"concept",heading:"A regra",bullets:g.x.split(/(?<=\.)\s+/).filter(Boolean).slice(0,3),narration:g.x});
+  sc.push({type:"concept",heading:"A regra",bullets:g.x.replace(/\.\s+/g,".\n").split("\n").filter(Boolean).slice(0,3),narration:g.x});
   g.e.forEach((e,j)=>sc.push({type:"phrase",heading:`Exemplo ${j+1}`,tl:e[0],pt:e[1],why:"",respell:"",narration:pick(["Veja um exemplo:","Outro exemplo:","Mais um:"],j)}));
   g.q.forEach(q=>sc.push({type:"quiz",heading:"Teste rápido",question:q[0],options:q[1],explain:"",narration:"Complete a frase. Qual opção está certa?"}));
   sc.push({type:"recap",heading:"Resumo",bullets:g.e.map(e=>e[0]),narration:"Revise esses exemplos em voz alta. Usar a regra falando é o que fixa."});

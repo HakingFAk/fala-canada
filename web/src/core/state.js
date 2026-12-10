@@ -5,7 +5,9 @@ export const store={get(k,d){try{const v=localStorage.getItem("fc_"+k);return v=
 export const PERSIST=["lang","model","effort","level","voice","male","rate","opts","errors","scen","goal","examDate","lessons","srs","days","tlog","pron","est","turns","costTotal","onb","guia"];
 export const DEF={lang:"en",model:"claude-opus-5-5",effort:"low",level:"B1",voice:{en:"",fr:"",pt:""},male:false,rate:1,opts:{fix:true,rep:true,tr:false,auto:true},errors:[],scen:"landing",
   goal:{en:"fsw",fr:"frdraw"},examDate:"",lessons:{en:{},fr:{}},srs:{en:{},fr:{}},days:[],tlog:{d:"",k:[]},pron:[],est:{en:{},fr:{}},turns:{en:0,fr:0},costTotal:0,onb:false,guia:{en:{},fr:{}}};
-export const S={...Object.fromEntries(PERSIST.map(k=>[k,store.get(k,structuredClone(DEF[k]))])),view:"inicio",msgs:[],busy:false,cost:0,pr:{list:null,i:0},mod:null,modTab:"frases",provaTab:"info",revTab:"cartoes",sim:null};
+/* cópia profunda simples (structuredClone não existe em Safari antigo) */
+export const clone=v=>JSON.parse(JSON.stringify(v));
+export const S={...Object.fromEntries(PERSIST.map(k=>[k,store.get(k,clone(DEF[k]))])),view:"inicio",msgs:[],busy:false,cost:0,pr:{list:null,i:0},mod:null,modTab:"frases",provaTab:"info",revTab:"cartoes",sim:null};
 /* segurança: versões antigas guardavam a chave da Claude no navegador; apaga qualquer resto */
 store.del("key");try{sessionStorage.removeItem("fc_key")}catch(e){}
 export const save=(...ks)=>ks.forEach(k=>store.set(k,S[k]));

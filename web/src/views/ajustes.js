@@ -6,7 +6,7 @@ import { render } from "../app.js";
 import { API_BASE, HF_BASE, PH_MODEL } from "../config";
 import { LPT } from "../content/data.js";
 import { $, L, esc } from "../core/dom.js";
-import { DEF, S, save } from "../core/state.js";
+import { DEF, S, save, clone } from "../core/state.js";
 import { IDB, MODEL_FILES, Phonemes, localModelStatus } from "../speech/phonemes.js";
 import { captureSpeech } from "../speech/recorder.js";
 import { FEMALE, MALE, accentPT, isCA, pickVoice, rankVoices, speak, voices, voicesFor } from "../speech/voice.js";
@@ -86,4 +86,4 @@ export function aAjustes(){bindPh();bindAccountPanel(render);bindInstall();bindO
     catch(err){out.textContent="Não consegui guardar os arquivos neste navegador: "+(err&&err.message||err)}e.target.value=""};
   $("#mclear").onclick=async()=>{try{await IDB.clear()}catch(_){}showM()};
   $("#wipebtn").onclick=()=>{$("#wipe").innerHTML='<span class="row">Apagar todo o progresso deste navegador? <button class="btn" id="wno">Cancelar</button><button class="btn mic" id="wyes">Apagar</button></span>';$("#wno").onclick=render;
-    $("#wyes").onclick=()=>{["errors","lessons","srs","days","tlog","pron","est","turns","costTotal"].forEach(k=>{S[k]=structuredClone(DEF[k]);save(k)});render()}}}
+    $("#wyes").onclick=()=>{["errors","lessons","srs","days","tlog","pron","est","turns","costTotal"].forEach(k=>{S[k]=clone(DEF[k]);save(k)});render()}}}
