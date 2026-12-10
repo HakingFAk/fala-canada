@@ -346,6 +346,7 @@ kbd{font-family:var(--mono);font-size:.8rem;border:1px solid var(--line);border-
 @media (max-width:640px){.vp-pip{width:19cqw;bottom:11cqw}.vp-scene{right:24cqw}.vp-cap span{font-size:2.6cqw}}
 
 .tips{margin:8px 0 0;padding-left:1.1em;display:grid;gap:8px;line-height:1.5}
+.vhelp{margin:6px 0 10px}.vhelp summary{cursor:pointer;font-weight:700;color:var(--accent)}
 /* ---------- Celular: barra inferior, toque e áreas seguras ---------- */
 .bnav{display:none}
 .touch-only{display:none}
@@ -938,7 +939,7 @@ const WRITE_TASKS={
    ====================================================================== */
 const store={get(k,d){try{const v=localStorage.getItem("fc_"+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem("fc_"+k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem("fc_"+k)}catch(e){}}};
 const PERSIST=["lang","model","effort","level","voice","male","rate","opts","errors","scen","keyMem","goal","examDate","lessons","srs","days","tlog","pron","est","turns","costTotal","onb"];
-const DEF={lang:"en",model:"claude-opus-5-5",effort:"low",level:"B1",voice:{en:"",fr:""},male:false,rate:1,opts:{fix:true,rep:true,tr:false,auto:true},errors:[],scen:"landing",keyMem:true,
+const DEF={lang:"en",model:"claude-opus-5-5",effort:"low",level:"B1",voice:{en:"",fr:"",pt:""},male:false,rate:1,opts:{fix:true,rep:true,tr:false,auto:true},errors:[],scen:"landing",keyMem:true,
   goal:{en:"fsw",fr:"frdraw"},examDate:"",lessons:{en:{},fr:{}},srs:{en:{},fr:{}},days:[],tlog:{d:"",k:[]},pron:[],est:{en:{},fr:{}},turns:{en:0,fr:0},costTotal:0,onb:false};
 const S={...Object.fromEntries(PERSIST.map(k=>[k,store.get(k,structuredClone(DEF[k]))])),view:"inicio",msgs:[],busy:false,cost:0,pr:{list:null,i:0},mod:null,modTab:"frases",provaTab:"info",revTab:"cartoes",sim:null};
 let apiKey=store.get("key","")||sessionStorage.getItem("fc_key")||"";
@@ -1151,9 +1152,18 @@ const MALE=/guy|liam|andrew|brian|christopher|eric|roger|steffan|ryan|william|da
 const FEMALE=/clara|aria|jenny|michelle|emma|sonia|libby|sylvie|am[ée]lie|chantal|denise|eloise|vivienne|female|femme|woman|samantha|karen|moira/i;
 const voicesFor=l=>voices.filter(v=>(v.lang||"").toLowerCase().replace("_","-").startsWith(l));
 const isCA=v=>/-ca$/i.test((v.lang||"").replace("_","-"))||/canad|qu[ée]bec/i.test(v.name);
-function pickVoice(l,alt){const Lv=voicesFor(l);const ch=Lv.find(v=>v.name===S.voice[l]);const g=(alt?!S.male:S.male)?MALE:FEMALE;const nat=v=>/natural|neural|online/i.test(v.name);
-  if(ch&&!alt)return ch;return Lv.find(v=>isCA(v)&&g.test(v.name)&&nat(v))||Lv.find(v=>isCA(v)&&g.test(v.name))||Lv.find(v=>isCA(v)&&nat(v))||Lv.find(isCA)||Lv.find(v=>g.test(v.name)&&nat(v))||Lv.find(v=>g.test(v.name))||Lv[0]||null}
-function speak(text,slow,onend,alt){if(!text){onend&&onend();return}speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang=L()==="en"?"en-CA":"fr-CA";const v=pickVoice(L(),alt);if(v)u.voice=v;u.rate=(slow?.7:1)*S.rate;
+/* escolha da voz: sotaque (Canadá > EUA > Reino Unido > outros) + qualidade (vozes naturais/neurais) */
+const V_QUAL=/natural|neural|online|premium|enhanced|melhorad|aprimorad|siri|wavenet|studio|journey/i;
+const V_JUNK=/espeak|compact|eloquence|albert|bad news|bahh|bells|boing|bubbles|cellos|good news|jester|organ|superstar|trinoids|whisper|wobble|zarvox|\bfred\b|junior|ralph|kathy|grandma|grandpa|rocko|shelley|\breed\b|sandy|\bflo\b/i;
+const V_LOC={en:{ca:100,us:75,gb:40},fr:{ca:100,fr:60},pt:{br:100,pt:30}};
+const vLoc=v=>((v.lang||"").toLowerCase().replace("_","-").split("-")[1]||"");
+function vScore(v,l,g){let s=(V_LOC[l]||{})[vLoc(v)]||10;if(l!=="pt"&&/canad|qu[ée]bec/i.test(v.name))s=Math.max(s,100);
+  if(V_QUAL.test(v.name))s+=45;else if(/google/i.test(v.name))s+=25;if(v.localService===false)s+=8;if(V_JUNK.test(v.name))s-=200;if(g&&g.test(v.name))s+=15;return s}
+const rankVoices=(Lv,l,g)=>[...Lv].sort((a,b)=>vScore(b,l,g)-vScore(a,l,g));
+const accentPT=v=>({ca:"Canadá",us:"EUA",gb:"Reino Unido",au:"Austrália",in:"Índia",ng:"Nigéria",ie:"Irlanda",za:"África do Sul",fr:"França",be:"Bélgica",ch:"Suíça",br:"Brasil",pt:"Portugal"})[vLoc(v)]||"";
+function pickVoice(l,alt){const Lv=voicesFor(l);const ch=Lv.find(v=>v.name===S.voice[l]);const main=ch||rankVoices(Lv,l,S.male?MALE:FEMALE)[0]||null;
+  if(!alt)return main;const g=S.male?FEMALE:MALE;const r=rankVoices(Lv,l,g).filter(v=>v!==main&&vLoc(v)===vLoc(main||v));return r.find(v=>g.test(v.name))||r[0]||main}
+function speak(text,slow,onend,alt){if(!text){onend&&onend();return}speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang=L()==="en"?"en-CA":"fr-CA";const v=pickVoice(L(),alt);if(v){u.voice=v;u.lang=v.lang.replace("_","-")}if(alt&&v&&v===pickVoice(L()))u.pitch=.88;u.rate=(slow?.8:1)*S.rate;
   u.onstart=()=>{if(!alt)Avatar.set(true)};const fin=()=>{Avatar.set(false);onend&&onend()};u.onend=fin;u.onerror=fin;speechSynthesis.speak(u)}
 function stopSpeech(){try{speechSynthesis.cancel()}catch(e){}Avatar.set(false)}
 
@@ -1170,20 +1180,25 @@ const vcallHTML=(cap,tr,cls="")=>`<div class="vcall ${cls}"><div class="vface">$
    Um vídeo = {id, title, kicker, scenes:[cena bruta]}. A cena bruta tem o mesmo formato
    que o Claude devolve (VIDEO_SCHEMA); compileScene() transforma em HTML + passos. */
 const PT_MALE=/antonio|daniel|donato|f[aá]bio|humberto|j[uú]lio|leandro|nicolau|val[eé]rio|thalita_m|\bmale\b|masculin/i;
-function ptVoice(){const all=voices.filter(v=>/^pt/i.test(v.lang||""));const br=all.filter(v=>/^pt[-_]br/i.test(v.lang||""));const Lv=br.length?br:all;
-  const nat=v=>/natural|neural|online/i.test(v.name);const g=v=>S.male?PT_MALE.test(v.name):!PT_MALE.test(v.name);
-  return Lv.find(v=>g(v)&&nat(v))||Lv.find(g)||Lv.find(nat)||Lv[0]||null}
+function ptVoice(){const Lv=voices.filter(v=>/^pt/i.test(v.lang||""));const ch=Lv.find(v=>v.name===S.voice.pt);if(ch)return ch;
+  const g=S.male?PT_MALE:{test:n=>!PT_MALE.test(n)};return rankVoices(Lv,"pt",g)[0]||null}
+window.__voice={pickVoice:(...a)=>pickVoice(...a),ptVoice:()=>ptVoice()};
+/* texto mais natural para a voz: sem símbolos lidos em voz alta */
+const natText=t=>String(t).replace(/\s*[·•→|]\s*/g,", ").replace(/\s×\s/g," ou ").replace(/\s\/\s/g," ou ").replace(/\p{Extended_Pictographic}\uFE0F?/gu,"").replace(/\s+([,.!?])/g,"$1").replace(/\s{2,}/g," ").trim();
+/* junta frases curtas em blocos (até ~220 letras): menos cortes = fala mais fluida */
+function chunkSpeech(text,max=220){const sent=text.match(/[^.!?…]+[.!?…]*["”»)]*\s*/g)||[text];const out=[];let cur="";
+  for(const x of sent){if(cur&&(cur+x).length>max){out.push(cur);cur=x}else cur+=x}if(cur)out.push(cur);return out}
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 /* narração: frase por frase (vozes online do Chrome cortam falas longas), com cão de guarda caso o "onend" não chegue */
 const Narr={tok:0,
   say(text,o={}){const tok=this.tok;return new Promise(res=>{text=String(text||"").trim();if(!text){res();return}
-    const parts=text.match(/[^.!?…;:]+[.!?…;:]*["”»)]*\s*/g)||[text];let i=0,pos=0;
+    if(o.lang==="pt")text=natText(text);const parts=chunkSpeech(text,Math.round(220*Math.min(1,(o.slow?.8:1)*S.rate*VP.speed)));let i=0,pos=0;
     const next=()=>{if(tok!==this.tok){res("stop");return}if(i>=parts.length){if(!o.alt)Avatar.set(false);VP.talk(false);res();return}
       const raw=parts[i++];const base=text.indexOf(raw,pos);pos=base+raw.length;const t=raw.trim();if(!t){next();return}
-      const rate=(o.slow?.72:1)*S.rate*VP.speed;
+      const rate=(o.slow?.8:1)*S.rate*VP.speed;
       if(!("speechSynthesis" in window)){setTimeout(next,Math.max(1200,t.length*65)/rate);return}
       const u=new SpeechSynthesisUtterance(t);
-      if(o.lang==="pt"){u.lang="pt-BR";const v=ptVoice();if(v)u.voice=v}else{u.lang=L()==="en"?"en-CA":"fr-CA";const v=pickVoice(L(),o.alt);if(v)u.voice=v}
+      if(o.lang==="pt"){u.lang="pt-BR";const v=ptVoice();if(v){u.voice=v;u.lang=v.lang.replace("_","-")}}else{u.lang=L()==="en"?"en-CA":"fr-CA";const v=pickVoice(L(),o.alt);if(v){u.voice=v;u.lang=v.lang.replace("_","-")}if(o.alt&&v&&v===pickVoice(L()))u.pitch=.88}
       u.rate=rate;let done=false;const fin=()=>{if(done)return;done=true;clearTimeout(wd);next()};
       const wd=setTimeout(fin,t.length*120/rate+5000);
       u.onstart=()=>{if(!o.alt)Avatar.set(true);VP.talk(!o.alt)};u.onend=fin;u.onerror=fin;
@@ -1760,9 +1775,14 @@ function vAjustes(){const Lv=voicesFor(L());const cur=pickVoice(L());
    <div class="row" style="align-items:flex-end"><label class="f" for="model" style="min-width:260px">Modelo<select id="model">${[["claude-opus-5-5","Claude Opus 5.5 — melhor qualidade (US$ 4 / 20 por milhão de tokens)"],["claude-sonnet-5-5","Claude Sonnet 5.5 — bom e mais barato (US$ 2 / 10)"],["claude-haiku-5-5","Claude Haiku 5.5 — o mais barato (US$ 0,10 / 0,50)"]].map(([v,t])=>`<option value="${v}" ${S.model===v?"selected":""}>${t}</option>`).join("")}</select></label>
     <label class="f" for="effort">Esforço de raciocínio<select id="effort">${[["low","Baixo (mais rápido, recomendado)"],["medium","Médio"],["high","Alto (mais lento e caro)"]].map(([v,t])=>`<option value="${v}" ${S.effort===v?"selected":""}>${t}</option>`).join("")}</select></label></div>
    <p class="src">Uma conversa de 10 falas custa poucos centavos de dólar no Opus 5.5 com esforço baixo. Correções de redação e de fala usam esforço médio.</p></section>
-  <section class="panel"><h2>Voz da tutora (${LPT[L()]})</h2><p class="lede">A API do Claude responde em texto; a voz vem do navegador. No <b>Microsoft Edge</b> há vozes naturais do Canadá (Liam e Clara em inglês; Antoine, Jean, Thierry e Sylvie em francês).</p>
-   <label class="row" style="gap:6px"><input type="checkbox" id="male" ${S.male?"checked":""}> Usar voz masculina (a tutora Clara usa voz feminina por padrão)</label>
-   <div class="row" style="align-items:flex-end"><label class="f grow" for="vsel">Voz<select id="vsel">${Lv.length?Lv.map(v=>`<option value="${esc(v.name)}" ${cur&&cur.name===v.name?"selected":""}>${esc(v.name)} (${esc(v.lang)})${isCA(v)?" · Canadá":""}</option>`).join(""):'<option value="">Nenhuma voz encontrada</option>'}</select></label><button class="btn" id="vtest">${IC.spk}Testar</button></div>
+  <section class="panel"><h2>Voz da tutora (${LPT[L()]})</h2><p class="lede">A voz vem do próprio aparelho. O app escolhe sozinho o sotaque mais próximo do canadense e a voz mais natural disponível${L()==="en"?": se não houver inglês do Canadá, usa o dos <b>EUA</b>, que tem pronúncia quase igual (o inglês do Reino Unido, da Austrália ou da Índia soa bem diferente)":": o francês do <b>Canadá</b> (Québec) quando existir; senão, o da França"}.</p>
+   ${Lv.some(isCA)?`<p class="note good">✓ Seu aparelho tem voz do Canadá.</p>`:`<details class="vhelp"><summary>Como ter vozes mais naturais${L()==="fr"?" e o francês do Canadá":""}</summary><ul class="tips">
+     <li><b>Android (Samsung e outros):</b> Configurações → Gerenciamento geral → Idioma → <b>Saída de conversão de texto em voz</b> → Mecanismo preferencial: <b>Serviços de fala do Google</b>. Depois, na engrenagem ⚙ → Instalar dados de voz → ${L()==="en"?"Inglês (Estados Unidos)":"Francês (Canadá)"} e Português (Brasil). A voz do Samsung costuma soar mais robótica.</li>
+     <li><b>iPhone:</b> Ajustes → Acessibilidade → Conteúdo Falado → Vozes → ${L()==="en"?"Inglês":"Francês (Canadá)"} → baixe uma voz <b>Melhorada</b> ou <b>Premium</b>. Faça o mesmo em Português (Brasil).</li>
+     <li><b>Computador:</b> no <b>Microsoft Edge</b> aparecem vozes neurais do Canadá: Clara e Liam em inglês; Sylvie, Antoine, Jean e Thierry em francês.</li></ul></details>`}
+   <label class="row" style="gap:8px;flex-wrap:nowrap;align-items:flex-start"><input type="checkbox" id="male" style="margin-top:4px;flex:none" ${S.male?"checked":""}> Usar voz masculina (a tutora Clara usa voz feminina por padrão)</label>
+   <div class="row" style="align-items:flex-end"><label class="f grow" for="vsel">Voz<select id="vsel">${Lv.length?rankVoices(Lv,L(),S.male?MALE:FEMALE).map((v,k)=>`<option value="${esc(v.name)}" ${cur&&cur.name===v.name?"selected":""}>${esc(v.name)}${accentPT(v)&&!/\(|estados|reino|austr|[ií]ndia|nig[ée]r|canad|brasil|portugal|fran[cç]|united|kingdom|us english|uk english/i.test(v.name)?" · "+accentPT(v):""}${k===0?" (recomendada)":""}</option>`).join(""):'<option value="">Nenhuma voz encontrada</option>'}</select></label><button class="btn" id="vtest">${IC.spk}Testar</button></div>
+   <div class="row" style="align-items:flex-end"><label class="f grow" for="psel">Voz das explicações em português (vídeo-aulas)<select id="psel">${(()=>{const P=voices.filter(v=>/^pt/i.test(v.lang||""));const pc=ptVoice();return P.length?rankVoices(P,"pt",S.male?PT_MALE:null).map((v,k)=>`<option value="${esc(v.name)}" ${pc&&pc.name===v.name?"selected":""}>${esc(v.name)}${k===0?" (recomendada)":""}</option>`).join(""):'<option value="">Nenhuma voz em português</option>'})()}</select></label><button class="btn" id="ptest">${IC.spk}Testar</button></div>
    <label class="f" for="rate">Velocidade: <span id="rv">${S.rate.toFixed(2)}×</span><input type="range" id="rate" min="0.6" max="1.3" step="0.05" value="${S.rate}"></label></section>
   <section class="panel"><h2>Microfone e reconhecedor de sons</h2><p class="lede">Sua voz é analisada <b>no seu computador</b> por um modelo de reconhecimento de fonemas (wav2vec2, código aberto), num processo separado para não travar a tela. Ele não tem dicionário nem corretor: devolve os sons que você produziu, em alfabeto fonético (IPA). Só esses sons vão para o Claude, nunca o áudio.</p>
    <div class="row"><button class="btn mic" id="mt">${IC.mic}Testar microfone</button><span class="src" id="mtst">Grave uma frase curta para ver os sons que o app ouve.</span></div><div class="meterbar l"><i id="lvl"></i></div><div id="mtout"></div>${phBanner()}
@@ -1789,7 +1809,8 @@ function aAjustes(){bindPh();
   $("#kdel").onclick=()=>{apiKey="";store.del("key");sessionStorage.removeItem("fc_key");_client=null;render()};
   $("#kmem").onchange=e=>{S.keyMem=e.target.checked;save("keyMem");if(apiKey){if(S.keyMem){store.set("key",apiKey);sessionStorage.removeItem("fc_key")}else{store.del("key");sessionStorage.setItem("fc_key",apiKey)}}};
   $("#model").onchange=e=>{S.model=e.target.value;save("model")};$("#effort").onchange=e=>{S.effort=e.target.value;save("effort")};
-  $("#male").onchange=e=>{S.male=e.target.checked;S.voice[L()]="";save("male","voice");render()};$("#vsel").onchange=e=>{S.voice[L()]=e.target.value;save("voice")};
+  $("#male").onchange=e=>{S.male=e.target.checked;S.voice[L()]="";save("male","voice");render()};$("#vsel").onchange=e=>{S.voice[L()]=e.target.value;save("voice")};$("#psel").onchange=e=>{S.voice.pt=e.target.value;save("voice")};
+  $("#ptest").onclick=()=>Narr.say("Olá! Eu sou a Clara. Nesta aula, você vai aprender frases que vai usar de verdade no Canadá.",{lang:"pt"});
   $("#vtest").onclick=()=>speak(L()==="en"?"Hi there! Welcome to Canada. It's pretty cold out today, eh?":"Bonjour ! Bienvenue au Canada. Il fait pas mal froid aujourd'hui, hein ?");
   $("#rate").oninput=e=>{S.rate=+e.target.value;$("#rv").textContent=S.rate.toFixed(2)+"×";save("rate")};
   const mt=$("#mt");mt.onclick=async()=>{try{const cap=await captureSpeech({btn:mt,status:$("#mtst"),level:$("#lvl")},{auto:true,noKey:true});if(!cap)return;$("#mtst").textContent="Microfone funcionando.";
@@ -1831,6 +1852,7 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape"&&Rec.on){stopRecordi
   const b=document.querySelector("[data-rmic]")||(S.view==="conversar"?$("#cmic"):S.view==="pronuncia"?$("#pm"):null);if(!b)return;e.preventDefault();if(!Rec.on){ptt=true;b.click()}});
 document.addEventListener("keyup",e=>{if(e.code!=="Space"||!ptt)return;ptt=false;e.preventDefault();if(Rec.on)stopRecording("manual")});
 if(!store.get("avf",0)){S.male=false;save("male");store.set("avf",1)}
+if(!store.get("vq2",0)){S.voice={en:"",fr:"",pt:""};save("voice");store.set("vq2",1)}
 if(!apiKey&&S.onb)S.view="ajustes";
 render();
 </script>
