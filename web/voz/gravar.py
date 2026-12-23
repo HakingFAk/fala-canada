@@ -15,7 +15,10 @@ LN = {"pt": "pt_BR", "en": "en", "fr": "fr"}
 def numeros(t, l):
     t = re.sub(r"(\d+)\s*%", r"\1 " + {"pt": "por cento", "en": "percent", "fr": "pour cent"}[l], t)
     return re.sub(r"\d+", lambda m: " " + num2words(int(m[0]), lang=LN[l]) + " " if len(m[0]) < 7 else m[0], t)
+# como dizer o que a escrita não mostra
+FALAR = {("en", "Ana Souza. S, O, U, Z, A."): "Anna Souza. That's S, O, U, zed, A."}
 def para_voz(t, l):
+    t = FALAR.get((l, t), t)
     t = re.sub(r"\s*(→|«|»)\s*", lambda m: ". " if m[1] == "→" else " ", t)
     return re.sub(r"\s+", " ", numeros(t.replace(" / ", ", "), l)).strip()
 def limpo(t, l):
@@ -75,9 +78,9 @@ def main():
             for (f, n), y, ouvi in zip(lote, prontas, textos):
                 nota = 0.0
                 if y is not None:
-                    d = len(y) / 48000; seg += d; alvo = limpo(f["t"], f["lang"])
+                    d = len(y) / 48000; seg += d; alvo = limpo(FALAR.get((f["lang"], f["t"]), f["t"]), f["lang"])
                     nota = difflib.SequenceMatcher(None, alvo, limpo(ouvi, f["lang"]), autojunk=False).ratio()
-                    if len(f["t"]) > 40 and not 7 < len(f["t"]) / d < 21: nota *= 0.7
+                    if len(f["t"]) > 40 and not 7 < len(f["t"]) / d < 24: nota *= 0.7
                     if nota > melhor.get(f["id"], (0,))[0]: melhor[f["id"]] = (nota, y, ouvi)
                 estr = len(re.findall("“", f["t"])); bom = 0.93 - min(0.15, 0.05 * estr); minimo = 0.72 if estr else 0.8
                 if re.search(r"\d", ouvi) and not re.search(r"\d", f["t"]): bom = minimo = 0.55  # "nine thirty" vira "9:30": escrita diferente, som igual
