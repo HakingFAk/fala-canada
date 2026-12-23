@@ -16,11 +16,25 @@ def numeros(t, l):
     t = re.sub(r"(\d+)\s*%", r"\1 " + {"pt": "por cento", "en": "percent", "fr": "pour cent"}[l], t)
     return re.sub(r"\d+", lambda m: " " + num2words(int(m[0]), lang=LN[l]) + " " if len(m[0]) < 7 else m[0], t)
 # como dizer o que a escrita não mostra
-FALAR = {("en", "Ana Souza. S, O, U, Z, A."): "Anna Souza. That's S, O, U, zed, A."}
+FALAR = {
+    ("en", "Ana Souza. S, O, U, Z, A."): "Anna Souza. That's S, O, U, zed, A.",
+    ("pt", "Confira a tabela PTE Core, CLB em canada.ca."): "Confira no site do governo, canada ponto cê á, a tabela que converte a nota do PTE Core em CLB.",
+    ("pt", "Ao relatar falas no passado, os tempos recuam: présent, imparfait, passé composé, plus-que-parfait, futur, conditionnel."): "Ao relatar falas no passado, os tempos recuam. O “présent” vira “imparfait”. O “passé composé” vira “plus-que-parfait”. E o “futur” vira “conditionnel”.",
+    ("pt", "qui = sujeito; que = objeto; où = lugar ou tempo; dont = substitui “de + algo” (do qual, cujo)."): "“Qui” é o sujeito. “Que” é o objeto. “Où” é lugar ou tempo. E “dont” substitui de alguma coisa: do qual, cujo.",
+    ("pt", "“an/en”, “on”, “in/un”: três sons diferentes, sem fechar com “m”."): "“an”, “on” e “in”: são três sons diferentes. E nenhum deles fecha com o som de m.",
+}
 def para_voz(t, l):
     t = FALAR.get((l, t), t)
+    if l == "pt":
+        for de, por in ((r"(\d) h (\d)", r"\1 horas e \2"), (r"\b1 h\b", "1 hora"), (r"(\d) h\b", r"\1 horas"), (r"(\d) s\b", r"\1 segundos"), (r"\bmín\.", "mínimo de"),
+                        (r"\s=\s", " corresponde a "), (r"\s\+\s", " mais "), (r"\s&\s", " e "), (r"“/", "“barra "), (r"(\w)/(\w)", r"\1 ou \2"), (r"\b(\d)\.0\b", r"\1")):
+            t = re.sub(de, por, t)
     t = re.sub(r"\s*(→|«|»)\s*", lambda m: ". " if m[1] == "→" else " ", t)
-    return re.sub(r"\s+", " ", numeros(t.replace(" / ", ", "), l)).strip()
+    t = re.sub(r"\s+", " ", numeros(t.replace(" / ", ", "), l)).strip(); t = re.sub(r"\s+([,.;:!?)])", r"\1", t)
+    if l == "pt":  # hora, palavra e questão são femininas
+        t = re.sub(r"\bdois (?=horas|palavras|partes)", "duas ", t); t = re.sub(r"\bum hora", "uma hora", t)
+        t = re.sub(r"entos(?= (?:e \w+ )*(?:palavras|questões))", "entas", t)
+    return t
 def limpo(t, l):
     t = unicodedata.normalize("NFD", numeros(t, l).lower().replace("pra", "para").replace("tá", "ta"))
     return re.sub(r"[^a-z]", "", "".join(c for c in t if not unicodedata.combining(c)))
@@ -32,6 +46,10 @@ def acabamento(w):
     y = y * (10 ** (-19 / 20) / (np.sqrt((y[ativo] ** 2).mean()) + 1e-9))
     lim = 0.89  # segura os picos sem estalar
     return np.where(np.abs(y) > 0.7, np.sign(y) * (0.7 + (lim - 0.7) * np.tanh((np.abs(y) - 0.7) / (lim - 0.7))), y)
+
+def curta(f):
+    """palavra solta (treino de som, lacuna de gramática): ou sai perfeita, ou fica com a voz do aparelho"""
+    return f["lang"] != "pt" and f["onde"] in ("som", "gramatica") and len(f["t"]) < 14
 
 def ouvir(ouvido, ys, l):
     """transcreve várias falas de uma vez (janelas de até 28 s) e devolve o texto de cada uma"""
@@ -85,14 +103,15 @@ def main():
             for (f, n), y, ouvi in zip(lote, prontas, textos):
                 nota = 0.0
                 if y is not None:
-                    d = len(y) / 48000; seg += d; alvo = limpo(FALAR.get((f["lang"], f["t"]), f["t"]), f["lang"])
+                    d = len(y) / 48000; seg += d; alvo = limpo(para_voz(f["t"], f["lang"]), f["lang"])
                     nota = difflib.SequenceMatcher(None, alvo, limpo(ouvi, f["lang"]), autojunk=False).ratio()
                     if len(f["t"]) > 40 and not 7 < len(f["t"]) / d < 24: nota *= 0.7
                     if nota > melhor.get(f["id"], (0,))[0]: melhor[f["id"]] = (nota, y, ouvi)
                 estr = len(re.findall("“", f["t"])); bom = 0.93 - min(0.15, 0.05 * estr); minimo = 0.72 if estr else 0.8
                 if re.search(r"\d", ouvi) and not re.search(r"\d", f["t"]): bom = minimo = 0.55  # "nine thirty" vira "9:30": escrita diferente, som igual
-                if nota < bom and n < 2: fila.append((f, n + 1)); print(f"   de novo ({nota:.2f}): {f['t'][:60]} | {ouvi[:60]}", flush=True); continue
+                if (nota < bom or (curta(f) and nota < 1)) and n < 2: fila.append((f, n + 1)); print(f"   de novo ({nota:.2f}): {f['t'][:60]} | {ouvi[:60]}", flush=True); continue
                 nota, y, ouvi = melhor.get(f["id"], (0, None, ""))
+                if curta(f): minimo = 1.0
                 ok = nota >= minimo
                 diario.write(json.dumps({"id": f["id"], "ok": bool(ok), "nota": round(float(nota), 3), "t": f["t"], "ouvi": ouvi, "lang": f["lang"], "onde": f["onde"]}, ensure_ascii=False) + "\n"); diario.flush()
                 if ok:

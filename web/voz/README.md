@@ -2,7 +2,7 @@
 
 As falas fixas do app (vídeo-aulas, frases, diálogos, guia) são **gravadas antes** e ficam em `web/public/voz`. O que é criado na hora (ligação com a Clara, mensagens, vídeos da tutora de IA) usa a voz do aparelho.
 
-A voz é sintética, criada com o modelo aberto [VoxCPM2](https://huggingface.co/openbmb/VoxCPM2) (licença Apache-2.0). As cinco vozes de `refs/` nasceram de uma descrição em texto ("professora brasileira, voz calorosa…"); não imitam nenhuma pessoa real.
+A voz é sintética, criada com o modelo aberto [VoxCPM2](https://huggingface.co/openbmb/VoxCPM2) (licença Apache-2.0). As falas em inglês e francês foram gravadas num ritmo um pouco mais calmo, para quem está aprendendo. As cinco vozes de `refs/` nasceram de uma descrição em texto ("professora brasileira, voz calorosa…"); não imitam nenhuma pessoa real.
 
 | Arquivo | O que é |
 |---|---|

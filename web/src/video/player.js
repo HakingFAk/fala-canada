@@ -16,7 +16,7 @@ export function ptVoice(){const Lv=voices.filter(v=>/^pt/i.test(v.lang||""));con
   const g=S.male?PT_MALE:{test:n=>!PT_MALE.test(n)};return rankVoices(Lv,"pt",g)[0]||null}
 window.__voice={pickVoice:(...a)=>pickVoice(...a),ptVoice:()=>ptVoice()};
 /* texto mais natural para a voz: sem símbolos lidos em voz alta */
-export const natText=t=>String(t).replace(/\s*[·•→|]\s*/g,", ").replace(/\s×\s/g," ou ").replace(/\s\/\s/g," ou ").replace(/\p{Extended_Pictographic}\uFE0F?/gu,"").replace(/\s+([,.!?])/g,"$1").replace(/\s{2,}/g," ").trim();
+export const natText=t=>String(t).replace(/≈\s*/g,"cerca de ").replace(/(\d)\s*[–-]\s*(?=\d)/g,"$1 a ").replace(/(\d)\s*min\b/g,"$1 minutos").replace(/\s*[·•→|]\s*/g,", ").replace(/\s×\s/g," versus ").replace(/\s\/\s/g," ou ").replace(/\p{Extended_Pictographic}\uFE0F?/gu,"").replace(/\s+([,.!?])/g,"$1").replace(/\s{2,}/g," ").trim();
 /* junta frases curtas em blocos (até ~220 letras): menos cortes = fala mais fluida */
 export function chunkSpeech(text,max=220){const sent=text.match(/[^.!?…]+[.!?…]*["”»)]*\s*/g)||[text];const out=[];let cur="";
   for(const x of sent){if(cur&&(cur+x).length>max){out.push(cur);cur=x}else cur+=x}if(cur)out.push(cur);return out}
