@@ -4,7 +4,7 @@
  * - Nada de outros sites passa por aqui: chamadas ao servidor da tutora e ao Hugging Face
  *   seguem direto, sem cache (o modelo de fonemas tem cache próprio do navegador).
  */
-const CACHE = "fc-app-v3";
+const CACHE = "fc-app-v4";
 
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(["./", "./manifest.webmanifest", "./icon-192.png"])).then(() => self.skipWaiting()));

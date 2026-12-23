@@ -8,7 +8,8 @@ import { L } from "../core/dom.js";
 import { S, markDay, save } from "../core/state.js";
 import { speak, stopSpeech } from "../speech/voice.js";
 import { IC } from "../ui/helpers.js";
-import { badge, render } from "../app.js";
+import { badge, render, syncUrl } from "../app.js";
+import { toast } from "../ui/toast";
 
 type Lang = "en" | "fr";
 type Tab = "regras" | "frases" | "teste";
@@ -35,6 +36,17 @@ const shuffle = <T,>(a: T[]): T[] => {
   return r;
 };
 
+/** Primeiro tema ainda não concluído (ou o primeiro de todos). */
+export const guiaNext = (): GuideTopic => topics().find((t) => (scores()[t.id] ?? 0) < 75) ?? topics()[0]!;
+
+/** Estado da tela para o endereço (#/guia/tema/aba). */
+export const guiaPath = (): string[] => (ui.topic ? [ui.topic, ui.tab] : []);
+export function openGuia(topic?: string, tab?: string): void {
+  ui.topic = topic && topics().some((t) => t.id === topic) ? topic : null;
+  ui.tab = tab === "frases" || tab === "teste" ? tab : "regras";
+  ui.quiz = null;
+}
+
 export function resetGuia(): void {
   ui.topic = null;
   ui.quiz = null;
@@ -50,19 +62,18 @@ function listHTML(): string {
   const sc = scores();
   return `<section class="stack"><h1>${fr ? "Guia do francês do Québec" : "Guia do inglês canadense"}</h1>
   <p class="lede">${fr
-    ? "Como os quebequenses realmente falam e escrevem: tu e vous, vocabulário local, o sotaque, e-mails formais, a escrita de preços e datas e o francês no trabalho."
-    : "Como os canadenses realmente falam e escrevem: ortografia canadense, palavras do dia a dia, a educação típica, e-mails de trabalho, telefone, impostos e medidas."}
-  Cada tema tem as regras, frases com áudio e um teste rápido.</p>
+    ? "Como os quebequenses falam e escrevem de verdade. Cada tema tem regras, frases com áudio e um teste."
+    : "Como os canadenses falam e escrevem de verdade. Cada tema tem regras, frases com áudio e um teste."}</p>
   <div class="grid">${topics().map((t) => {
     const s = sc[t.id];
-    return `<button class="card" data-gt="${esc(t.id)}"><div class="row between"><b>${esc(t.t)}</b>${s != null ? `<span class="chip ${s >= 75 ? "ok" : ""}">${s}%</span>` : ""}</div><p>${esc(t.d)}</p><span class="src">${t.pts.length} regras · ${t.items.length} frases · teste</span></button>`;
+    return `<button class="card" data-gt="${esc(t.id)}"><div class="row between"><b>${esc(t.t)}</b>${s != null ? `<span class="chip ${s >= 75 ? "ok" : ""}">${s}%</span>` : ""}</div><p>${esc(t.d)}</p><span class="src">${t.items.length} frases com áudio</span></button>`;
   }).join("")}</div></section>`;
 }
 
 function topicHTML(t: GuideTopic): string {
   const tabs: [Tab, string][] = [["regras", "Como eles fazem"], ["frases", "Frases"], ["teste", "Teste"]];
   const s = scores()[t.id];
-  return `<section class="stack"><div><button class="btn ghost" id="gback">← Todos os temas</button></div>
+  return `<section class="stack"><div><button class="btn ghost" id="gback">Todos os temas</button></div>
   ${s != null ? `<div class="row"><span class="chip">teste: ${s}%</span></div>` : ""}
   <h1>${esc(t.t)}</h1><p class="lede">${esc(t.d)}</p>
   <div class="row between"><div class="subnav" role="group" aria-label="Partes do tema">${tabs.map(([k, n]) => `<button data-gtab="${k}" aria-pressed="${ui.tab === k}">${n}</button>`).join("")}</div>
@@ -170,6 +181,7 @@ function next(t: GuideTopic): void {
 function setTab(t: GuideTopic, tab: Tab): void {
   stopSpeech();
   ui.tab = tab;
+  syncUrl();
   if (tab === "teste") ui.quiz = newQuiz(t);
   document.querySelectorAll("[data-gtab]").forEach((x) => x.setAttribute("aria-pressed", String((x as HTMLElement).dataset.gtab === tab)));
   body(t);
@@ -197,7 +209,7 @@ export function aGuia(): void {
   const back = $<HTMLButtonElement>("#gback");
   if (back) back.onclick = () => { resetGuia(); render(); };
   const srs = $<HTMLButtonElement>("#gsrs");
-  if (srs) srs.onclick = () => { addToReview(t); srs.textContent = "Adicionadas à revisão"; badge(); };
+  if (srs) srs.onclick = () => { addToReview(t); srs.textContent = "Na sua revisão"; srs.disabled = true; toast("Frases adicionadas à revisão"); badge(); };
   document.querySelectorAll<HTMLButtonElement>("#app > section [data-gtab]").forEach((b) => (b.onclick = () => setTab(t, b.dataset.gtab as Tab)));
   body(t);
 }

@@ -6,11 +6,12 @@ import { render } from "../app.js";
 import { API_BASE, HF_BASE, PH_MODEL } from "../config";
 import { LPT } from "../content/data.js";
 import { $, L, esc } from "../core/dom.js";
-import { DEF, S, save, clone } from "../core/state.js";
+import { DEF, PERSIST, S, clone, save, store, today, validImport } from "../core/state.js";
 import { IDB, MODEL_FILES, Phonemes, localModelStatus } from "../speech/phonemes.js";
 import { captureSpeech } from "../speech/recorder.js";
 import { FEMALE, MALE, accentPT, isCA, pickVoice, rankVoices, speak, voices, voicesFor } from "../speech/voice.js";
 import { IC, bindPh, phBanner } from "../ui/helpers.js";
+import { toast } from "../ui/toast";
 import { Narr, PT_MALE, ptVoice } from "../video/player.js";
 /* ---------------- 6.7 Ajustes ---------------- */
 /* testa cada site de que o app precisa */
@@ -41,11 +42,6 @@ export function vAjustes(){const Lv=voicesFor(L());const cur=pickVoice(L());
   return `<section class="stack"><h1>Ajustes</h1></section>
   ${installPanelHTML()}
   ${accountPanelHTML()}
-  <section class="panel"><h2>Tutora de IA</h2>
-   <p class="lede">O uso da IA é pago pelo dono do app, e cada pessoa tem um limite por dia. Modelos mais baratos deixam o limite render mais.</p>
-   <div class="row" style="align-items:flex-end"><label class="f" for="model" style="min-width:260px">Modelo<select id="model">${[["claude-opus-5-5","Claude Opus 5.5 — melhor qualidade (US$ 4 / 20 por milhão de tokens)"],["claude-sonnet-5-5","Claude Sonnet 5.5 — bom e mais barato (US$ 2 / 10)"],["claude-haiku-5-5","Claude Haiku 5.5 — o mais barato (US$ 0,10 / 0,50)"]].map(([v,t])=>`<option value="${v}" ${S.model===v?"selected":""}>${t}</option>`).join("")}</select></label>
-    <label class="f" for="effort">Esforço de raciocínio<select id="effort">${[["low","Baixo (mais rápido, recomendado)"],["medium","Médio"],["high","Alto (mais lento e caro)"]].map(([v,t])=>`<option value="${v}" ${S.effort===v?"selected":""}>${t}</option>`).join("")}</select></label></div>
-   <p class="src">Uma conversa de 10 falas custa poucos centavos de dólar no Opus 5.5 com esforço baixo. Correções de redação e de fala usam esforço médio.</p></section>
   <section class="panel"><h2>Voz da tutora (${LPT[L()]})</h2><p class="lede">A voz vem do próprio aparelho. O app escolhe sozinho o sotaque mais próximo do canadense e a voz mais natural disponível${L()==="en"?": se não houver inglês do Canadá, usa o dos <b>EUA</b>, que tem pronúncia quase igual (o inglês do Reino Unido, da Austrália ou da Índia soa bem diferente)":": o francês do <b>Canadá</b> (Québec) quando existir; senão, o da França"}.</p>
    ${Lv.some(isCA)?`<p class="note good">✓ Seu aparelho tem voz do Canadá.</p>`:`<details class="vhelp"><summary>Como ter vozes mais naturais${L()==="fr"?" e o francês do Canadá":""}</summary><ul class="tips">
      <li><b>Android (Samsung e outros):</b> Configurações → Gerenciamento geral → Idioma → <b>Saída de conversão de texto em voz</b> → Mecanismo preferencial: <b>Serviços de fala do Google</b>. Depois, na engrenagem ⚙ → Instalar dados de voz → ${L()==="en"?"Inglês (Estados Unidos)":"Francês (Canadá)"} e Português (Brasil). A voz do Samsung costuma soar mais robótica.</li>
@@ -55,17 +51,28 @@ export function vAjustes(){const Lv=voicesFor(L());const cur=pickVoice(L());
    <div class="row" style="align-items:flex-end"><label class="f grow" for="vsel">Voz<select id="vsel">${Lv.length?rankVoices(Lv,L(),S.male?MALE:FEMALE).map((v,k)=>`<option value="${esc(v.name)}" ${cur&&cur.name===v.name?"selected":""}>${esc(v.name)}${accentPT(v)&&!/\(|estados|reino|austr|[ií]ndia|nig[ée]r|canad|brasil|portugal|fran[cç]|united|kingdom|us english|uk english/i.test(v.name)?" · "+accentPT(v):""}${k===0?" (recomendada)":""}</option>`).join(""):'<option value="">Nenhuma voz encontrada</option>'}</select></label><button class="btn" id="vtest">${IC.spk}Testar</button></div>
    <div class="row" style="align-items:flex-end"><label class="f grow" for="psel">Voz das explicações em português (vídeo-aulas)<select id="psel">${(()=>{const P=voices.filter(v=>/^pt/i.test(v.lang||""));const pc=ptVoice();return P.length?rankVoices(P,"pt",S.male?PT_MALE:null).map((v,k)=>`<option value="${esc(v.name)}" ${pc&&pc.name===v.name?"selected":""}>${esc(v.name)}${k===0?" (recomendada)":""}</option>`).join(""):'<option value="">Nenhuma voz em português</option>'})()}</select></label><button class="btn" id="ptest">${IC.spk}Testar</button></div>
    <label class="f" for="rate">Velocidade: <span id="rv">${S.rate.toFixed(2)}×</span><input type="range" id="rate" min="0.6" max="1.3" step="0.05" value="${S.rate}"></label></section>
-  <section class="panel"><h2>Microfone e reconhecedor de sons</h2><p class="lede">Sua voz é analisada <b>no seu computador</b> por um modelo de reconhecimento de fonemas (wav2vec2, código aberto), num processo separado para não travar a tela. Ele não tem dicionário nem corretor: devolve os sons que você produziu, em alfabeto fonético (IPA). Só esses sons vão para o Claude, nunca o áudio.</p>
+  <section class="panel"><h2>Microfone e reconhecedor de sons</h2><p class="lede">Sua voz é analisada <b>no próprio aparelho</b>. O app identifica os sons que você fez, sem corrigir nada, e envia só esses sons para a tutora. O áudio não sai daqui. Vale para Pronúncia, lições e provas. Na ligação com a Clara, você escolhe entre este modo e o reconhecimento do navegador.</p>
    <div class="row"><button class="btn mic" id="mt">${IC.mic}Testar microfone</button><span class="src" id="mtst">Grave uma frase curta para ver os sons que o app ouve.</span></div><div class="meterbar l"><i id="lvl"></i></div><div id="mtout"></div>${phBanner()}
    <p class="src">Dica: use fone de ouvido com microfone, para o microfone não captar a voz da tutora.</p></section>
-  <section class="panel"><h2>Diagnóstico de conexão</h2><p class="lede">Se aparecer “Failed to fetch” ou o reconhecedor não baixar, este teste mostra qual site o seu navegador não consegue acessar.</p>
-   <div class="row"><button class="btn" id="dgo">Testar conexões</button></div><div id="dout" class="stack"></div></section>
-  <section class="panel"><h2>Carregar o reconhecedor manualmente</h2><p class="lede">Use se o download automático for bloqueado. Baixe os 4 arquivos abaixo (de outra rede ou outro navegador, se precisar), depois selecione os 4 aqui. Eles ficam guardados neste navegador e o app passa a funcionar sem acessar o Hugging Face.</p>
+  <section class="panel"><h2>Seu progresso</h2><p class="lede">Fica guardado só neste aparelho. Salve uma cópia para não perder ao trocar de celular ou limpar o navegador. O convite não vai na cópia.</p>
+   <div class="row"><button class="btn" id="bkexp">Salvar cópia do progresso</button><label class="btn" for="bkimp" style="cursor:pointer">Restaurar cópia</label><input type="file" id="bkimp" accept=".json,application/json" class="sr-only"></div>
+   <div id="wipe"><button class="btn ghost danger" id="wipebtn">Apagar todo o progresso</button></div></section>
+  <section class="panel"><details class="more"><summary>Opções avançadas</summary><p class="src">Você não precisa mexer aqui no dia a dia. Use se algo não funcionar.</p>
+  <div class="stack adv"><h3>Tutora de IA</h3>
+   <p class="lede">O uso da IA é pago pelo dono do app, e cada pessoa tem um limite por dia. Modelos mais baratos deixam o limite render mais.</p>
+   <div class="row" style="align-items:flex-end"><label class="f" for="model" style="min-width:260px">Modelo<select id="model">${[["claude-opus-5-5","Claude Opus 5.5 — melhor qualidade (US$ 4 / 20 por milhão de tokens)"],["claude-sonnet-5-5","Claude Sonnet 5.5 — bom e mais barato (US$ 2 / 10)"],["claude-haiku-5-5","Claude Haiku 5.5 — o mais barato (US$ 0,10 / 0,50)"]].map(([v,t])=>`<option value="${v}" ${S.model===v?"selected":""}>${t}</option>`).join("")}</select></label>
+    <label class="f" for="effort">Esforço de raciocínio<select id="effort">${[["low","Baixo (mais rápido, recomendado)"],["medium","Médio"],["high","Alto (mais lento e caro)"]].map(([v,t])=>`<option value="${v}" ${S.effort===v?"selected":""}>${t}</option>`).join("")}</select></label></div>
+   <p class="src">Uma conversa de 10 falas custa poucos centavos de dólar no Opus 5.5 com esforço baixo. Correções de redação e de fala usam esforço médio.</p></div>
+  <div class="stack adv"><h3>Diagnóstico de conexão</h3><p class="lede">Se aparecer “Failed to fetch” ou o reconhecedor não baixar, este teste mostra qual site o seu navegador não consegue acessar.</p>
+   <div class="row"><button class="btn" id="dgo">Testar conexões</button></div><div id="dout" class="stack"></div></div>
+  <div class="stack adv"><h3>Carregar o reconhecedor manualmente</h3><p class="lede">Use se o download automático for bloqueado. Baixe os 4 arquivos abaixo (de outra rede ou outro navegador, se precisar), depois selecione os 4 aqui. Eles ficam guardados neste navegador e o app passa a funcionar sem acessar o Hugging Face.</p>
    <ol style="margin:0;padding-left:1.3em">${[["vocab.json","vocab.json"],["preprocessor_config.json","preprocessor_config.json"],["config.json","config.json"],["onnx/model_q4.onnx","model_q4.onnx (cerca de 240 MB)"]].map(([f,t])=>`<li><a href="${"https://huggingface.co/onnx-community/wav2vec2-lv-60-espeak-cv-ft-ONNX/resolve/main/"+f}?download=true" target="_blank" rel="noopener">${t}</a></li>`).join("")}</ol>
-   <div class="row"><label class="btn" for="mfiles" style="cursor:pointer">Selecionar os arquivos baixados</label><input type="file" id="mfiles" multiple accept=".json,.onnx" class="sr-only"><button class="btn ghost" id="mclear">Remover arquivos locais</button></div><div id="mstat" class="src"></div></section>
-  ${ownerPanelHTML()}
-  <section class="panel"><h2>Apagar dados</h2><p class="lede">Apaga progresso, revisões e caderno de erros deste aparelho. Seu acesso à tutora continua.</p><div id="wipe"><button class="btn ghost" id="wipebtn">Apagar todo o progresso</button></div></section>`}
+   <div class="row"><label class="btn" for="mfiles" style="cursor:pointer">Selecionar os arquivos baixados</label><input type="file" id="mfiles" multiple accept=".json,.onnx" class="sr-only"><button class="btn ghost" id="mclear">Remover arquivos locais</button></div><div id="mstat" class="src"></div></div>
+  </details></section>
+  ${ownerPanelHTML()}`}
 export function aAjustes(){bindPh();bindAccountPanel(render);bindInstall();bindOwnerPanel();
+  $("#bkexp").onclick=()=>{const data=Object.fromEntries(PERSIST.map(k=>[k,S[k]]));const url=URL.createObjectURL(new Blob([JSON.stringify({app:"fala-canada",v:2,saved:new Date().toISOString(),data},null,1)],{type:"application/json"}));const a=document.createElement("a");a.href=url;a.download=`fala-canada-progresso-${today()}.json`;document.body.appendChild(a);a.click();a.remove();toast("Cópia salva na pasta de downloads")};
+  $("#bkimp").onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const j=JSON.parse(r.result);if(j.app!=="fala-canada"||!j.data)throw 0;let n=0;PERSIST.forEach(k=>{if(validImport(k,j.data[k])){S[k]=j.data[k];store.set(k,S[k]);n++}});if(!n)throw 0;render();toast("Progresso restaurado")}catch(x){toast("Este arquivo não é uma cópia do Fala Canadá")}};r.readAsText(f)}
   $("#model").onchange=e=>{S.model=e.target.value;save("model")};$("#effort").onchange=e=>{S.effort=e.target.value;save("effort")};
   $("#male").onchange=e=>{S.male=e.target.checked;S.voice[L()]="";save("male","voice");render()};$("#vsel").onchange=e=>{S.voice[L()]=e.target.value;save("voice")};$("#psel").onchange=e=>{S.voice.pt=e.target.value;save("voice")};
   $("#ptest").onclick=()=>Narr.say("Olá! Eu sou a Clara. Nesta aula, você vai aprender frases que vai usar de verdade no Canadá.",{lang:"pt"});
@@ -85,5 +92,5 @@ export function aAjustes(){bindPh();bindAccountPanel(render);bindInstall();bindO
       await showM();if(bad.length)out.insertAdjacentHTML("beforeend",`<br>Ignorados: ${esc(bad.join(", "))}`)}
     catch(err){out.textContent="Não consegui guardar os arquivos neste navegador: "+(err&&err.message||err)}e.target.value=""};
   $("#mclear").onclick=async()=>{try{await IDB.clear()}catch(_){}showM()};
-  $("#wipebtn").onclick=()=>{$("#wipe").innerHTML='<span class="row">Apagar todo o progresso deste navegador? <button class="btn" id="wno">Cancelar</button><button class="btn mic" id="wyes">Apagar</button></span>';$("#wno").onclick=render;
-    $("#wyes").onclick=()=>{["errors","lessons","srs","days","tlog","pron","est","turns","costTotal"].forEach(k=>{S[k]=clone(DEF[k]);save(k)});render()}}}
+  $("#wipebtn").onclick=()=>{$("#wipe").innerHTML='<span class="row">Apagar todo o progresso deste aparelho? Não dá para desfazer. <button class="btn" id="wno">Cancelar</button><button class="btn mic" id="wyes">Apagar</button></span>';$("#wno").onclick=render;
+    $("#wyes").onclick=()=>{["errors","lessons","srs","days","tlog","pron","est","turns","costTotal","guia"].forEach(k=>{S[k]=clone(DEF[k]);save(k)});render();toast("Progresso apagado")}}}

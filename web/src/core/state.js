@@ -1,3 +1,4 @@
+import { dayKey, streakOf } from "./days";
 /* ======================================================================
    3. ESTADO E ARMAZENAMENTO (localStorage, prefixo fc_)
    ====================================================================== */
@@ -7,14 +8,14 @@ export const DEF={lang:"en",model:"claude-opus-5-5",effort:"low",level:"B1",voic
   goal:{en:"fsw",fr:"frdraw"},examDate:"",lessons:{en:{},fr:{}},srs:{en:{},fr:{}},days:[],tlog:{d:"",k:[]},pron:[],est:{en:{},fr:{}},turns:{en:0,fr:0},costTotal:0,onb:false,guia:{en:{},fr:{}}};
 /* cópia profunda simples (structuredClone não existe em Safari antigo) */
 export const clone=v=>JSON.parse(JSON.stringify(v));
-export const S={...Object.fromEntries(PERSIST.map(k=>[k,store.get(k,clone(DEF[k]))])),view:"inicio",msgs:[],busy:false,cost:0,pr:{list:null,i:0},mod:null,modTab:"frases",provaTab:"info",revTab:"cartoes",sim:null};
+export const S={...Object.fromEntries(PERSIST.map(k=>[k,store.get(k,clone(DEF[k]))])),view:"inicio",convMode:"call",msgs:[],busy:false,cost:0,pr:{list:null,i:0},mod:null,modTab:"frases",provaTab:"info",revTab:"cartoes",sim:null};
 /* segurança: versões antigas guardavam a chave da Claude no navegador; apaga qualquer resto */
 store.del("key");try{sessionStorage.removeItem("fc_key")}catch(e){}
 export const save=(...ks)=>ks.forEach(k=>store.set(k,S[k]));
-export const today=()=>new Date().toISOString().slice(0,10);
+export const today=()=>dayKey();
 export function markDay(kind){const d=today();if(!S.days.includes(d)){S.days.push(d);S.days=S.days.slice(-400)}if(kind){if(S.tlog.d!==d)S.tlog={d,k:[]};if(!S.tlog.k.includes(kind))S.tlog.k.push(kind)}save("days","tlog")}
 export const doneToday=k=>S.tlog.d===today()&&S.tlog.k.includes(k);
-export function streak(){const set=new Set(S.days);let n=0;const d=new Date();if(!set.has(d.toISOString().slice(0,10)))d.setDate(d.getDate()-1);while(set.has(d.toISOString().slice(0,10))){n++;d.setDate(d.getDate()-1)}return n}
+export const streak=()=>streakOf(S.days);
 export function addError(e){S.errors.unshift({lang:S.lang,date:Date.now(),...e});S.errors=S.errors.slice(0,400);save("errors");const key="er:"+e.better;if(!e.pron&&!S.srs[S.lang][key]){S.srs[S.lang][key]={b:0,due:Date.now()+36e5,front:e.mine,back:e.better,note:e.why};save("srs")}}
 export function addPron(score){S.pron.push({d:today(),lang:S.lang,s:score});S.pron=S.pron.slice(-300);save("pron")}
 export function setEst(sk,lvl,src){S.est[S.lang][sk]={lvl,src,d:today()};save("est")}

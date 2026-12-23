@@ -19,7 +19,9 @@ export function record(opts){return new Promise(async(resolve,reject)=>{
   Rec.stopper=stop;
   Rec.timer=setInterval(()=>{an.getFloatTimeDomainData(buf);let s=0;for(const v of buf)s+=v*v;const rms=Math.sqrt(s/buf.length);opts.onLevel&&opts.onLevel(Math.min(1,rms*8));
     const now=performance.now();opts.onTick&&opts.onTick((now-Rec.t0)/1000);if(rms>0.015){spoke=true;last=now}
-    if(opts.auto&&spoke&&now-last>1400)stop("silence");else if(!spoke&&now-Rec.t0>9000&&opts.auto!==false)stop("nothing");else if(now-Rec.t0>max)stop("max")},60)})}
+    if(opts.auto&&spoke&&now-last>(opts.silence||1400))stop("silence");else if(!spoke&&now-Rec.t0>(opts.wait||9000)&&opts.auto!==false)stop("nothing");else if(now-Rec.t0>max)stop("max")},60)})}
+/* solta o microfone (no iPhone, microfone aberto deixa a voz da tutora baixa) */
+export function releaseMic(){if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}}
 export function stopRecording(reason){if(Rec.stopper)Rec.stopper(reason||"manual")}
 export async function blobTo16k(blob){const ab=await blob.arrayBuffer();const c=new AudioContext({sampleRate:16000});try{const b=await c.decodeAudioData(ab);return b.getChannelData(0).slice()}finally{c.close()}}
 export function micError(e){const n=e&&e.name;if(n==="NotAllowedError")return"O navegador bloqueou o microfone. Clique no ícone de cadeado (ou de câmera) na barra de endereço, permita o microfone e tente de novo.";

@@ -8,7 +8,9 @@ Aplicativo para estudar **inglês e francês** com foco em imigrar e viver no Ca
 - **Guia canadense**: como os canadenses e os quebequenses realmente falam e escrevem (ortografia canadense, vocabulário local, e-mails de trabalho, impostos e gorjeta, francês do Québec, Lei 96);
 - níveis do básico ao avançado.
 
-A tutora de IA, Clara, conversa com você, corrige a pronúncia e explica os erros. Também há vídeo-aulas, simulados e revisão espaçada.
+A tutora de IA, Clara, **conversa por voz como num telefonema**: você toca em Iniciar conversa, ela puxa assunto, ouve, responde e corrige falando, sem apertar nada entre uma fala e outra. Dá para pedir o que quer aprender, treinar uma situação (alfândega, aluguel, entrevista) ou conversar por mensagem.
+
+São 15 lições em cada idioma, com vídeo-aula, explicação da regra, erro típico de brasileiros, dica cultural, frases com áudio, diálogo, ligação sobre o tema e teste. Também há teste de nível, simulados e revisão espaçada.
 
 ## Como usar
 
@@ -76,7 +78,8 @@ O código aparece **uma vez só**: copie e envie para a pessoa.
 
 ```bash
 cd server && npm test          # testes do servidor (segurança, limites, convites)
-cd web && npx tsc --noEmit     # checagem de tipos do front-end
+cd web && npm run typecheck    # checagem de tipos do front-end
+cd web && npm test             # regras do app e conteúdo das lições
 ```
 
 A Clara é uma pessoa fictícia; o retrato dela foi gerado por IA.

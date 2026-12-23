@@ -3,14 +3,15 @@
   "version": "2.0.0",
   "private": true,
   "type": "module",
-  "description": "Front-end do Fala Canad\u00e1 (Vite + TypeScript).",
+  "description": "Front-end do Fala Canadá (Vite + TypeScript).",
   "scripts": {
     "predev": "node scripts/copy-ort.mjs",
     "dev": "vite",
     "prebuild": "node scripts/copy-ort.mjs",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
   },
   "dependencies": {
     "@fontsource-variable/archivo": "^5.2.8",
@@ -20,6 +21,7 @@
   },
   "devDependencies": {
     "typescript": "~5.9.3",
-    "vite": "^8.0.0"
+    "vite": "^8.0.0",
+    "vitest": "^4.1.12"
   }
 }

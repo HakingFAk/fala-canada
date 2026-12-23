@@ -9,7 +9,9 @@
 | Códigos de convite | No servidor, só o **hash SHA-256** | Ninguém: o código aparece uma vez, na hora de criar |
 | Token de sessão | `localStorage` do aparelho; assinado com HMAC-SHA256, expira em 30 dias | A própria pessoa |
 | Progresso, revisões, caderno de erros | Só no aparelho (`localStorage`) | A própria pessoa |
-| Voz | Analisada **no aparelho** por um reconhecedor de fonemas; só os fonemas (IPA) vão para a tutora | — |
+| Voz em Pronúncia, lições, provas e mensagens | Analisada **no aparelho** por um reconhecedor de fonemas; só os fonemas (IPA) vão para a tutora | — |
+| Voz na ligação, modo **Rápido** (padrão) | Reconhecimento de voz do navegador: o áudio pode ser processado pelo Google, pela Apple ou pela Microsoft, conforme o navegador. O app recebe só o texto | A empresa do navegador |
+| Voz na ligação, modo **Atento à pronúncia** | Mesmo reconhecedor local de fonemas: o áudio não sai do aparelho | — |
 | Conversas com a tutora | Passam pelo servidor até a API da Anthropic; o servidor **não grava** o conteúdo | — |
 | Uso em US$ por dia | KV do Worker, apagado em 3 dias | O dono |
 

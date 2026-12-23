@@ -6,15 +6,16 @@ import { ApiError, hasSession, messages } from "./client";
 import { micError } from "../speech/recorder.js";
 /* ---- 4.1 Claude (pelo servidor do app: a chave da Claude nunca chega ao navegador) ---- */
 const FALLBACK_BETA="server-side-fallback-2026-07-01";
-export async function callClaude(system,user,schema,effort){
+/* user: texto único ou a lista de turnos da conversa; opt.model troca o modelo só neste pedido */
+export async function callClaude(system,user,schema,effort,opt={}){
   if(!hasSession())throw{code:"nokey"};
-  const params={model:S.model,max_tokens:16000,system:[{type:"text",text:system,cache_control:{type:"ephemeral"}}],
-    messages:[{role:"user",content:user}],output_config:{effort:effort||S.effort,format:{type:"json_schema",schema}}};
+  const model=opt.model||S.model;const params={model,max_tokens:16000,system:[{type:"text",text:system,cache_control:{type:"ephemeral"}}],
+    messages:Array.isArray(user)?user:[{role:"user",content:user}],output_config:{effort:effort||S.effort,format:{type:"json_schema",schema}}};
   let r;
-  if(S.model==="claude-haiku-5-5")r=await messages(params);
+  if(opt.model||model==="claude-haiku-5-5")r=await messages(params);
   else{try{r=await messages({...params,betas:[FALLBACK_BETA],fallbacks:"default"})}
     catch(e){if(e instanceof ApiError&&e.status===400&&/fallback|beta/i.test(e.code+" "+e.message))r=await messages(params);else throw e}}
-  const p=PRICE[r.model]||PRICE[S.model]||[4,20];const u=r.usage||{};
+  const p=PRICE[r.model]||PRICE[model]||[4,20];const u=r.usage||{};
   const c=((u.input_tokens||0)+(u.cache_creation_input_tokens||0)*1.25+(u.cache_read_input_tokens||0)*.1)/1e6*p[0]+(u.output_tokens||0)/1e6*p[1];
   S.cost+=c;S.costTotal+=c;save("costTotal");updCost();
   if(r.stop_reason==="refusal")throw{code:"refusal"};

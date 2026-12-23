@@ -11,8 +11,8 @@ import { tutorStatus, vcallHTML } from "../ui/tutor.js";
 /* ---------------- 6.4 Pronúncia ---------------- */
 export const prList=()=>S.pr.list||(S.pr.list=PR_DEFAULT[L()].map(([text,pt])=>({text,pt,focus_pt:""})));
 export function vPronuncia(){const Ls=prList();const cur=Ls[S.pr.i]||Ls[0];const snd=(SOUNDS[L()]||[]).concat((ACCENT[L()]||[]).map(a=>({s:a.t,h:a.h,w:a.ex})));
-  return `<section class="stack"><h1>Pronúncia em ${LPT[L()]}</h1><p class="lede">Ouça a frase, repita em voz alta e veja, som por som, o que saiu diferente. A análise compara os sons que você realmente produziu (não uma transcrição) com a pronúncia canadense.</p>${keyBanner()}${phBanner()}</section>
-  <section class="panel"><div class="row between"><h2>Frase ${S.pr.i+1} de ${Ls.length}</h2><span class="src">Gasto desta sessão: <b class="cost"></b></span></div>
+  return `<section class="stack"><h1>Pronúncia em ${LPT[L()]}</h1><p class="lede">Ouça a frase, repita em voz alta e veja, som por som, o que saiu diferente.</p>${keyBanner()}${phBanner()}</section>
+  <section class="panel"><div class="row between"><h2>Frase ${S.pr.i+1} de ${Ls.length}</h2></div>
    ${vcallHTML(cur.text,cur.pt+(cur.focus_pt?" · "+cur.focus_pt:""),"static")}
    <div class="row"><button class="btn mic" id="pm">${IC.mic}Gravar minha pronúncia</button><button class="btn" id="pprev">Anterior</button><button class="btn" id="pnext">Próxima</button><span class="src" id="pst"></span></div><div id="pres" class="stack"></div></section>
   <section class="panel"><h2>Frases</h2><div class="stack" style="gap:6px">${Ls.map((x,i)=>`<button class="card" data-pi="${i}" aria-pressed="${i===S.pr.i}"><b>${esc(x.text)}</b><p>${esc(x.pt)}</p></button>`).join("")}</div>

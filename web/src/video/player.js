@@ -1,4 +1,5 @@
 import { callClaude } from "../api/claude.js";
+import { AULAS } from "../content/aulas";
 import { DLG, EXAMS, FORMATS, LBL, LEVELS, LNAME, LPT, SKILLS } from "../content/data.js";
 import { L, T, esc, shuffle } from "../core/dom.js";
 import { S, markDay, store } from "../core/state.js";
@@ -38,13 +39,19 @@ export const Narr={tok:0,
 export const MAPLE='<svg viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M12 2l1.6 3.6 2.2-1-0.5 4.4 3-2.4.5 2.2 2.7-.4-1.5 3.3 1.5 1-5 3.6.6 2-4.1-.7V22h-2v-4.4l-4.1.7.6-2-5-3.6 1.5-1L2.5 8.4l2.7.4.5-2.2 3 2.4-.5-4.4 2.2 1z"/></svg>';
 export const PAUSE_IC='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>';
 export const wordsHTML=t=>{let i=0;return String(t).split(/(\s+)/).map(p=>{const s=i;i+=p.length;return /^\s+$/.test(p)||!p?p:`<span class="w" data-c="${s}">${esc(p)}</span>`}).join("")};
-export const TYPE_PT={title:"Abertura",goals:"Objetivos",concept:"Explicação",phrase:"Frase",compare:"Erro comum",culture:"Cultura",dialogue:"Diálogo",quiz:"Teste",recap:"Resumo"};
+export const TYPE_PT={title:"Abertura",goals:"Objetivos",concept:"Explicação",phrase:"Frase",compare:"Erro comum",rule:"Explicação",tip:"Vida no Canadá",culture:"Cultura",dialogue:"Diálogo",quiz:"Teste",recap:"Resumo"};
 /* cena bruta → {title, html, wide, steps:[{say,lang,slow,alt,r,wait,cap,enter,word}]} */
 export function compileScene(c){const S0=[];const st=x=>S0.push(x);const pt=(say,r,extra)=>st({say,lang:"pt",r,...extra});const tl=(say,r,extra)=>st({say,lang:"tl",r,...extra});
+  /* textos das aulas: o que está entre “ ” é lido pela voz do idioma de estudo */
+  const mix=(text,r)=>(String(text).match(/[^.!?]+[.!?]*(?:”[.!?,]?)?\s*/g)||[text]).forEach(sn=>sn.split(/(“[^”]*”)/).forEach(x=>{const q=x.startsWith("“");const t=q?x.slice(1,-1):x.replace(/[“”]/g,"");if(/[\p{L}\d]/u.test(t))(q?tl:pt)(t.trim(),r,{cap:sn.trim()})}));
+  const why=(t,r)=>c.mix?mix(t,r):pt(t,r);
   const H=c.heading?`<h2 class="vp-h" data-r="0">${esc(c.heading)}</h2>`:"";let html="",wide=false;
   switch(c.type){
+  case"rule":html=`<span class="vp-kick" data-r="0">Entenda a regra</span>${H}<ul class="vp-list">${c.ex.map((x,k)=>`<li data-r="${k+2}"><b>${k+1}</b><span lang="${L()}-CA">${esc(x[0])}</span></li>`).join("")}</ul>`;
+    pt(c.narration,0);mix(c.text,1);c.ex.forEach((x,k)=>{tl(x[0],k+2);pt(x[1],k+2)});break;
   case"title":html=`<div class="vp-title" style="display:flex;flex-direction:column;gap:1.6cqw"><span class="vp-kick" data-r="0">${esc(c.pt||"Vídeo-aula")}</span><h2 class="vp-h" data-r="0">${esc(c.heading)}</h2><div class="bar" data-r="1"></div>${c.bullets&&c.bullets[0]?`<p class="sub" data-r="1">${esc(c.bullets[0])}</p>`:""}</div>`;
     st({r:0,wait:700});pt(c.narration,1);break;
+  case"tip":html=`<span class="vp-kick" data-r="0">Vida no Canadá</span>${H}<p class="vp-pt" data-r="1">${esc(c.text)}</p>`;pt(c.narration,0);mix(c.text,1);break;
   case"goals":case"recap":case"culture":case"concept":{const b=c.bullets||[];const ico=c.type==="culture"?`<div class="vp-ico" data-r="0" aria-hidden="true">🍁</div>`:"";
     html=`${ico}${c.type==="culture"?'<span class="vp-kick" data-r="0">Vida no Canadá</span>':c.type==="concept"?'<span class="vp-kick" data-r="0">Explicação</span>':""}${H}<ul class="vp-list">${b.map((x,k)=>`<li data-r="${k+1}"><b>${c.type==="recap"?"✓":k+1}</b><span>${esc(x)}</span></li>`).join("")}</ul>${c.tl?`<p class="vp-tl" data-r="${b.length+1}" style="font-size:3cqw">${wordsHTML(c.tl)}</p>${c.pt?`<p class="vp-pt" data-r="${b.length+1}">${esc(c.pt)}</p>`:""}`:""}`;
     pt(c.narration,0);b.forEach((x,k)=>pt(c.type==="concept"||c.type==="culture"?"":x,k+1,c.type==="concept"||c.type==="culture"?{wait:900}:{}));
@@ -54,7 +61,7 @@ export function compileScene(c){const S0=[];const st=x=>S0.push(x);const pt=(say
     pt(c.narration,0);tl(c.tl,1,{word:true});st({r:2,wait:c.pt?700:0});tl(c.tl,3,{slow:true,word:true,cap:c.respell?`${c.tl}  ·  soa como: ${c.respell}`:c.tl});if(c.why)pt(c.why,4);
     pt("Sua vez. Repita.",5,{enter:el=>{const y=el.querySelector(".vp-you");y&&y.classList.add("pulse")}});st({r:5,wait:Math.min(5000,1800+c.tl.length*75),cap:"(pausa para você repetir)"});tl(c.tl,5,{word:true});break;
   case"compare":html=`<span class="vp-kick" data-r="0">Erro comum de brasileiros</span>${H}<div class="vp-cmp"><div class="vp-card no" data-r="1"><small>✗ Evite</small><p>${esc(c.wrong)}</p></div><div class="vp-card ok" data-r="2"><small>✓ Diga</small><p>${esc(c.right)}</p></div></div>${c.why?`<p class="vp-tip" data-r="3">${esc(c.why)}</p>`:""}`;
-    pt(c.narration,0);st({r:1,wait:1600,cap:"✗ "+c.wrong});tl(c.right,2);if(c.why)pt(c.why,3);tl(c.right,3,{slow:true});break;
+    pt(c.narration,0);st({r:1,wait:1600,cap:"✗ "+c.wrong});tl(c.right,2);if(c.why)why(c.why,3);tl(c.right,3,{slow:true});break;
   case"dialogue":{const ls=c.lines||[];html=`<span class="vp-kick" data-r="0">${esc(c.heading||"Diálogo")}</span><div class="vp-dlg">${ls.map((l,k)=>`<div class="vp-b ${l.who==="B"?"r":""}" data-r="${k+1}" data-l="${k}">${esc(l.tl)}${l.pt?`<small>${esc(l.pt)}</small>`:""}</div>`).join("")}</div>`;
     pt(c.narration,0);ls.forEach((l,k)=>tl(l.tl,k+1,{alt:l.who==="B",enter:el=>{el.querySelectorAll(".vp-b").forEach(b=>b.classList.toggle("talk",+b.dataset.l===k))}}));
     st({r:ls.length,wait:400,enter:el=>el.querySelectorAll(".vp-b").forEach(b=>b.classList.remove("talk"))});if(c.explain)pt(c.explain,ls.length);break}
@@ -89,7 +96,7 @@ export function mountPlayer(box,video,opts={}){Narr.stop();VP.run++;VP.playing=f
       <div class="vp-prog" role="group" aria-label="Cenas">${cs.map((c,k)=>`<button data-vs="${k}" title="${k+1}. ${esc(c.title)}" aria-label="Ir para a cena ${k+1}: ${esc(c.title)}"><i></i></button>`).join("")}</div>
       <label class="sr-only" for="vpspd">Velocidade</label><select id="vpspd">${[[.8,"0,8×"],[1,"1×"],[1.15,"1,15×"],[1.3,"1,3×"]].map(([v,t])=>`<option value="${v}" ${VP.speed===v?"selected":""}>${t}</option>`).join("")}</select>
       <button class="btn ghost" id="vpcc" aria-pressed="${VP.cap}">Legendas</button><button class="btn ghost" id="vpfs">Tela cheia</button></div>
-    <details class="vp-tr"><summary>Roteiro completo (texto)</summary><ol>${video.scenes.map(c=>`<li><b>${esc(c.heading||TYPE_PT[c.type])}</b>${c.narration?" — "+esc(c.narration):""}${c.tl?` <i>${esc(c.tl)}</i>`:""}${c.pt?" ("+esc(c.pt)+")":""}${c.why?" "+esc(c.why):""}${c.right?` ✓ <i>${esc(c.right)}</i>`:""}${(c.lines||[]).map(l=>`<br>${l.who}: <i>${esc(l.tl)}</i>`).join("")}${(c.bullets||[]).length?"<br>"+c.bullets.map(esc).join(" · "):""}${c.explain?" "+esc(c.explain):""}</li>`).join("")}</ol></details></div>
+    <details class="vp-tr"><summary>Roteiro completo (texto)</summary><ol>${video.scenes.map(c=>`<li><b>${esc(c.heading||TYPE_PT[c.type])}</b>${c.narration?" — "+esc(c.narration):""}${c.tl?` <i>${esc(c.tl)}</i>`:""}${c.pt?" ("+esc(c.pt)+")":""}${c.why?" "+esc(c.why):""}${c.right?` ✓ <i>${esc(c.right)}</i>`:""}${c.text?" "+esc(c.text):""}${(c.lines||[]).map(l=>`<br>${l.who}: <i>${esc(l.tl)}</i>`).join("")}${(c.bullets||[]).length?"<br>"+c.bullets.map(esc).join(" · "):""}${c.explain?" "+esc(c.explain):""}</li>`).join("")}</ol></details></div>
     <div class="vp-side"><h3>${esc(video.title)} · ${cs.length} cenas</h3><ol class="vp-chap">${cs.map((c,k)=>`<li><button data-vc="${k}"><small>${String(k+1).padStart(2,"0")}</small><span>${esc(c.title)}</span></button></li>`).join("")}</ol></div></div>`;
   const $$=s=>box.querySelector(s);
   $$("#vpplay").onclick=()=>VP.playing?vpPause():vpPlay();$$("#vpcover").onclick=vpPlay;
@@ -140,9 +147,14 @@ export const pick=(a,k)=>a[k%a.length];
 export const noteFor=n=>!n?"":L()==="en"&&/qu[ée]bec|franc[êe]s|franc[oó]fon/i.test(n)?"":n;
 export function lessonVideo(m){const it=m.i,lang=LPT[L()],dl=(DLG[m.id]||[]).slice(0,8),ix=L()==="en"?1:2;const sc=[];
   sc.push({type:"title",heading:m.t,pt:`Nível ${m.lv} · ${LBL[L()]} ${(LEVELS.find(l=>l.id===m.lv)||{}).lvl||""}`,bullets:[m.d],narration:`Olá! Nesta vídeo-aula de ${lang} canadense, nível ${m.lv}, o tema é ${m.t}. ${m.d}`});
-  sc.push({type:"goals",heading:"Nesta aula você vai aprender a dizer",bullets:[...it.slice(0,4).map(x=>x[2]),"E vai ouvir um diálogo real, com teste no fim"],narration:"Ao final desta aula, você vai saber dizer:"});
+  sc.push({type:"goals",heading:"Nesta aula",bullets:AULAS[m.id]?[AULAS[m.id].can,"A regra por trás das frases","O erro mais comum de brasileiros","Um diálogo real, com teste no fim"]:it.slice(0,4).map(x=>x[2]),narration:"Nesta aula você vai aprender o seguinte."});
   it.forEach((x,k)=>{sc.push({type:"phrase",heading:`Frase ${k+1} de ${it.length}`,tl:T(x),pt:x[2],why:noteFor(x[3]),respell:"",narration:k===0?`Primeira frase. Para dizer: ${x[2]}, em ${lang} você fala assim:`:pick([`Agora, para dizer: ${x[2]}.`,`Próxima frase: ${x[2]}. Escute.`,`Como dizer: ${x[2]}? Assim:`,`Mais uma: ${x[2]}.`],k)});
     if((k+1)%4===0&&k<it.length-1){const pool=it.filter((_,j)=>j!==k);const others=shuffle(pool).slice(0,2).map(T);sc.push({type:"quiz",heading:"Teste rápido",question:`Como se diz “${x[2]}”?`,options:[T(x),...others],explain:"",narration:`Teste rápido. Como se diz: ${x[2]}? Você tem seis segundos.`})}});
+  const au=AULAS[m.id]&&AULAS[m.id][L()];
+  if(au){/* a explicação entra depois das primeiras frases, quando a pessoa já ouviu a regra em uso */
+    const at=Math.min(sc.length,sc.findIndex(x=>x.type==="quiz")+1||sc.length);sc.splice(at,0,{type:"rule",heading:au.g,text:au.x,ex:au.ex,narration:"Agora vamos entender o que está por trás dessas frases."});
+    sc.push({type:"compare",heading:"Não caia nesta",wrong:au.bad,right:au.good,why:au.why,mix:true,narration:"Um erro que quase todo brasileiro comete. Evite esta forma, e diga assim:"});
+    sc.push({type:"tip",heading:"Como funciona por lá",text:au.cult,narration:"Uma dica da vida no Canadá."})}
   if(dl.length)sc.push({type:"dialogue",heading:"Diálogo na vida real",lines:dl.map(l=>({who:l[0]?"B":"A",tl:l[ix],pt:l[3]})),narration:"Agora, escute essas frases num diálogo de verdade. Preste atenção na entonação.",explain:"Repare como as frases da aula aparecem naturalmente na conversa."});
   const q=shuffle(it).slice(0,2);q.forEach(x=>{const others=shuffle(it.filter(y=>y!==x)).slice(0,2).map(T);sc.push({type:"quiz",heading:"Teste final",question:`Qual frase significa “${x[2]}”?`,options:[T(x),...others],explain:noteFor(x[3]),narration:`Qual frase significa: ${x[2]}?`})});
   sc.push({type:"recap",heading:"Resumo da aula",bullets:it.slice(0,5).map(T),narration:"Resumindo. As frases mais importantes desta aula foram estas. Agora pratique falando em voz alta, e faça o teste da lição."});
