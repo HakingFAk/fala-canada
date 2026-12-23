@@ -18,17 +18,18 @@ export function vidCatalog(){const c=[];
   store.get("vidlib_"+L(),[]).forEach(v=>c.push({sec:"Seus vídeos",id:v.id,t:v.title,d:"criado pela tutora",make:()=>v,custom:true}));
   return c}
 export const vidFind=id=>vidCatalog().find(x=>x.id===id);
-export function vidPlayable(item){const ai=item.custom?null:vidCached(item.id);return ai||item.make()}
-export function vidCardHTML(x){const ai=x.custom||vidCached(x.id);return `<button class="vcard" data-vid="${esc(x.id)}"><span class="th">${IC.play}<em>${ai?"completo":""}</em></span><span style="min-width:0"><b>${esc(x.t)}</b><small>${esc(x.d)}${vidSeen(x.id)?' · <span class="ok">✓ assistido</span>':""}</small></span></button>`}
+/* a aula da professora (voz gravada) vem primeiro; a versão escrita pela IA é escolha da pessoa */
+export function vidPlayable(item){return item.make()}
+export function vidCardHTML(x){const ai=x.custom||vidCached(x.id);return `<button class="vcard" data-vid="${esc(x.id)}"><span class="th">${IC.play}<em>${ai?"extra":""}</em></span><span style="min-width:0"><b>${esc(x.t)}</b><small>${esc(x.d)}${vidSeen(x.id)?' · <span class="ok">✓ assistido</span>':""}</small></span></button>`}
 /* barra de ações abaixo do player: versão completa com a tutora */
 export function vidTools(item){if(item.custom)return `<p class="src">Vídeo criado pela tutora e guardado neste navegador.</p>`;const ai=vidCached(item.id);
-  if(ai&&item.quick)return `<div class="row between" style="margin-top:4px"><p class="src">Versão rápida, montada com as frases do app.</p><button class="btn ghost" data-vfull>Ver versão completa</button></div><div data-vmsg></div>`;
-  return `<div class="row between" style="margin-top:4px"><p class="src">${ai?"Você está vendo a <b>versão completa</b>, escrita pela tutora com explicações, erros comuns e testes.":"Versão rápida, montada com as frases do app. A <b>versão completa</b> é escrita pela tutora com explicações de gramática, erros comuns de brasileiros e cultura do Canadá. Fica guardada neste aparelho."}</p>
-   <div class="row">${ai?`<button class="btn ghost" data-vquick>Ver versão rápida</button><button class="btn ghost" data-vgen>Gerar de novo</button>`:`<button class="btn primary" data-vgen>Gerar versão completa</button>`}</div></div><div data-vmsg></div>`}
+  if(ai&&item.quick)return `<div class="row between" style="margin-top:4px"><p class="src">Aula da professora, com voz gravada.</p><button class="btn ghost" data-vfull>Ver a versão da tutora de IA</button></div><div data-vmsg></div>`;
+  return `<div class="row between" style="margin-top:4px"><p class="src">${ai?"Você está vendo a versão escrita pela tutora de IA, lida pela voz do seu aparelho.":"Aula da professora, com voz gravada. Quer ir mais fundo? A tutora de IA escreve uma <b>versão extra</b>, com mais gramática e exemplos. Ela é lida pela voz do seu aparelho e fica guardada nele."}</p>
+   <div class="row">${ai?`<button class="btn ghost" data-vquick>Ver a aula da professora</button><button class="btn ghost" data-vgen>Gerar de novo</button>`:`<button class="btn primary" data-vgen>Criar versão extra</button>`}</div></div><div data-vmsg></div>`}
 export function bindVidTools(box,item,mount){const g=box.querySelector("[data-vgen]"),q=box.querySelector("[data-vquick]"),msg=box.querySelector("[data-vmsg]");
   if(q)q.onclick=()=>mount(item.make(),true);const f=box.querySelector("[data-vfull]");if(f)f.onclick=()=>mount(vidCached(item.id));
   if(g)g.onclick=async()=>{if(!hasSession()){msg.innerHTML=`<div class="note warn">${errMsg({code:"nokey"})}</div>`;return}vpPause();g.disabled=true;msg.innerHTML='<p class="note">A tutora está escrevendo o roteiro (cerca de 1 minuto)…</p>';
-    try{const base=item.make();const v=await aiVideo(base,item.prompt());store.set(vidKey(item.id),v);document.querySelectorAll(`[data-vid="${item.id}"] em`).forEach(e=>e.textContent="completo");mount(v)}catch(e){msg.innerHTML=`<div class="note bad">${esc(errMsg(e))}</div>`;g.disabled=false}}}
+    try{const base=item.make();const v=await aiVideo(base,item.prompt());store.set(vidKey(item.id),v);document.querySelectorAll(`[data-vid="${item.id}"] em`).forEach(e=>e.textContent="extra");mount(v)}catch(e){msg.innerHTML=`<div class="note bad">${esc(errMsg(e))}</div>`;g.disabled=false}}}
 export function vVideos(){const cat=vidCatalog();const secs=[...new Set(cat.map(x=>x.sec))];
   return `<section class="stack"><h1>Vídeo-aulas</h1><p class="lede">A Clara explica em português, fala as frases com sotaque do Canadá e deixa pausas para você repetir. <span class="kbd-only">Use as setas para pular cenas e o espaço para pausar.</span><span class="touch-only">Toque em ‹ › para pular cenas e use “Tela cheia” com o celular deitado.</span></p></section>
    <div id="vbox" class="stack"></div>
@@ -40,7 +41,7 @@ export function vidPanel(box,item,inLesson){const mount=(v,quick)=>{box.innerHTM
     mountPlayer(box.querySelector(".vplayer"),v,{onEnd:item.m?{buttons:inLesson?`<button class="btn primary" data-vgo="frases">Praticar as frases</button><button class="btn" data-vgo="teste">Fazer o teste</button>`:`<button class="btn primary" data-vgo="frases">Ir para a lição</button>`,
       bind:r=>r.querySelectorAll("[data-vgo]").forEach(b=>b.onclick=()=>{vpPause();S.view="licoes";S.mod=item.m.id;S.modTab=b.dataset.vgo;render();scrollTo(0,0)})}:null});
     bindVidTools(box,item,mount)};
-  mount(vidPlayable(item))}
+  mount(vidPlayable(item),!item.custom)}
 export function aVideos(){const open=(id,scroll)=>{const item=vidFind(id);if(!item)return;S.vid=id;const box=$("#vbox");vidPanel(box,item);if(scroll)box.scrollIntoView({behavior:"smooth",block:"start"})};
   document.querySelectorAll("[data-vid]").forEach(b=>b.onclick=()=>open(b.dataset.vid,true));
   $("#vmake").onclick=async()=>{const t=$("#vtopic").value.trim();const msg=$("#vmmsg");if(!t){msg.innerHTML='<p class="note warn">Escreva um tema.</p>';return}

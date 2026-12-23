@@ -1,0 +1,385 @@
+/**
+ * Fala da professora em cada vídeo-aula: escrita para ser OUVIDA, como numa aula particular.
+ *
+ * - `ola` abre a aula com uma situação; `fim` fecha.
+ * - `f[i]` acompanha a frase i da lição (MODS): [como a situação chega na frase, explicação no
+ *   inglês, explicação no francês]. A primeira parte é a mesma nos dois idiomas.
+ * - `regra`, `erro` e `vida` são as versões faladas da explicação que aparece escrita (aulas.ts).
+ *
+ * Palavras em inglês/francês ficam entre aspas curvas (“ ”). Números por extenso, porque o texto
+ * é gravado em voz. Mudou uma linha aqui? Rode `npm run vozes:lista` e grave de novo (voz/README.md).
+ */
+export interface Fala { regra: string; erro: string; vida: string }
+export interface Roteiro { ola: string; f: [antes: string, en: string, fr: string][]; en: Fala; fr: Fala; fim: string }
+
+export const ROTEIROS: Record<string, Roteiro> = {
+  m1: {
+    ola: "Oi! Que bom ter você aqui. Eu sou a Clara. Imagina a cena: você acabou de se mudar, entra no elevador, e tem um vizinho lá dentro. Ele olha pra você e sorri. E agora? É exatamente isso que a gente vai resolver hoje: cumprimentar, se apresentar e não travar na primeira conversa.",
+    f: [
+      ["Então vamos lá. Pra dizer um oi, tudo bem, do jeito mais comum que existe, você vai falar assim:", "Repara que o “going to it” quase some: na boca dos canadenses, vira uma coisa só, bem rapidinha. E ninguém quer saber da sua vida, tá? É só um oi. Responde “good, you?” e pronto.", "O “ça va” serve de pergunta e de resposta. E esse “allô” não é só de telefone, não: no Québec, as pessoas falam “allô” cara a cara, o tempo todo."],
+      ["Agora, se a pessoa é um atendente, ou alguém do governo, você quer ser um pouco mais formal. Bom dia, como vai?", "A diferença aqui é o “good morning”. Ele deixa tudo mais educado. Depois do meio-dia, troca por “good afternoon”, e está resolvido.", "O “vous” é o nosso o senhor, a senhora. Na dúvida, comece sempre com “vous”. Se a pessoa quiser intimidade, ela mesma vai te dizer."],
+      ["Vocês trocaram um oi, a pessoa disse o nome dela. É a hora do prazer em te conhecer:", "Você vai usar essa frase só na primeira vez, combinado? Quando encontrar a mesma pessoa de novo, aí muda: vira “nice to see you”.", "Se você é mulher, escreve “enchantée” com um e a mais no final, mas o som é igualzinho. E pode dizer só “enchanté”, que já fica ótimo."],
+      ["Aí você conta quem você é e de onde veio. Troca o nome e fala com o seu:", "Olha essa palavrinha, “just”. Ela é o nosso acabei de. “I just moved here”: acabei de me mudar pra cá. Guarda essa, porque você vai usar muito nos primeiros meses.", "Aqui tem uma estrutura preciosa: “je viens de”, mais um verbo, quer dizer acabei de fazer alguma coisa. “Je viens d'arriver”: acabei de chegar."],
+      ["A pessoa respondeu rápido demais e você não entendeu nada. Calma, acontece com todo mundo. Peça pra repetir:", "Só o “sorry”, com voz de pergunta, já funciona. E não precisa ter vergonha: canadense diz “sorry” até quando é você que pisa no pé dele.", "Aqui o “pardon” sozinho, com tom de pergunta, também resolve. É educado e todo mundo usa."],
+      ["Repetiu e continuou rápido? Então peça pra falar mais devagar:", "Esse “a bit” quer dizer um pouquinho. Ele amacia o pedido. Em vez de fala devagar, você está dizendo: pode falar um pouquinho mais devagar?", "“Pourriez-vous” é o poderia. É longo, eu sei. Fala comigo em pedacinhos: “pourriez-vous”, “parler”, “plus lentement”. Depois junta tudo."],
+      ["A pessoa teve paciência com você. Agradece com vontade:", "O “so much” dá aquele calor de muito obrigado mesmo. Se for uma coisa pequena, tipo segurar a porta, basta “thanks”.", "Simples e perfeito pra qualquer situação. Se quiser caprichar, coloca o nome da pessoa no final."],
+      ["E se for você quem ajudou? Quando te agradecerem, responda de nada:", "Na escola a gente aprende “you're welcome”, e está certo. Mas no dia a dia, o que você mais vai ouvir é “no problem”.", "Presta atenção nesta: no Québec, “bienvenue” também quer dizer de nada. Na França, ninguém usa assim. Se te responderem “bienvenue”, não estão te dando boas-vindas."],
+      ["A conversa acabou, o elevador chegou. Se despede desejando um bom dia:", "É a despedida mais canadense que tem. “Have a good one”: tenha um bom, bom o quê? Bom dia, boa tarde, boa noite. Serve pra tudo.", "Você vai ouvir isso toda vez que sair de uma loja. Responde “bonne journée”, ou só “vous aussi”: você também."],
+    ],
+    en: {
+      regra: "Agora deixa eu te mostrar o que está por trás disso. Em português a gente diz sou do Brasil, e ninguém sente falta do eu. Em inglês não dá: a frase precisa de alguém no começo. E na hora de falar, esse alguém gruda no verbo. “I am” vira “I'm”. “She is” vira “she's”. Ouve estes exemplos:",
+      erro: "Tem um erro que quase todo brasileiro comete, e eu quero que você fuja dele. A gente diz eu tenho trinta anos, e aí traduz com o verbo ter. Só que em inglês, idade a gente não tem, a gente é. Então fica assim:",
+      vida: "E uma coisa que ninguém te conta: quando perguntam “how are you?”, não é bem uma pergunta. É um oi. Se você começar a contar que dormiu mal, a pessoa vai estranhar. Sorri, diz “good, thanks”, devolve a pergunta, e segue a vida.",
+    },
+    fr: {
+      regra: "Agora deixa eu te mostrar o que está por trás disso. Pra dizer quem você é, usa “je suis”. Pra idade, boa notícia: é igual ao português, a gente tem anos. “J'ai trente ans”. E a profissão vem direto, sem um nem uma na frente. Ouve só:",
+      erro: "Tem um errinho muito comum aqui. A gente quer colocar um uma antes da profissão, e em francês não vai. Você não é uma engenheira, você é engenheira, direto. Fica assim:",
+      vida: "E uma dica pra você se sentir em casa: no Québec, o “allô” é um oi simpático, de pessoa pra pessoa. Quando não souber se a situação é formal ou não, vai de “bonjour”. “Bonjour” nunca está errado.",
+    },
+    fim: "Viu quanta coisa você já consegue dizer? Hoje, antes de dormir, faz um teste: se apresenta em voz alta na frente do espelho. Parece bobo, mas é assim que a frase sai sozinha quando você precisar. A gente se vê na próxima aula!",
+  },
+  m2: {
+    ola: "Oi, sou eu, a Clara. Hoje a gente vai falar de números. Eu sei, parece chato. Mas pensa comigo: você está no caixa do mercado, a moça fala o preço uma vez, bem rápido, e tem fila atrás de você. É aí que número vira coisa séria. Vamos treinar isso com calma.",
+    f: [
+      ["Começando pelo mais básico. Pra perguntar que horas são:", "Fala tudo junto, sem parar: “what time is it?”. Com um desconhecido na rua, coloca um “excuse me” antes, que fica mais gentil.", "Ao pé da letra é qual hora é. Repara no som: o “quelle heure” se junta, parece uma palavra só."],
+      ["E a resposta pode vir assim: são quinze pras seis.", "“Quarter” é um quarto de hora, ou seja, quinze minutos. “Quarter to” é quinze para. Se fosse seis e quinze, seria “quarter past”.", "O “moins quart” é menos um quarto. Em francês a gente faz a conta ao contrário: seis horas, menos quinze minutos."],
+      ["Agora uma que você vai usar com médico, banco, governo. Minha consulta é às nove e meia:", "“Appointment” é qualquer horário marcado: médico, dentista, banco. E antes da hora, sempre “at”. “At nine thirty”.", "Cuidado com uma pegadinha: “rendez-vous” aqui não tem nada de romântico. É só horário marcado, até com o dentista."],
+      ["Data também é importante, principalmente em formulário. Hoje é segunda, três de março:", "Em inglês a gente fala o terceiro de março: “March third”. O som do “th” é com a língua encostando de leve nos dentes. “Third”.", "Em francês é mais parecido com a gente: o três de março, “le trois mars”. E o dia da semana vem antes."],
+      ["Chegou a hora do caixa. Olha como eles dizem que a compra deu vinte e cinco e cinquenta:", "Percebeu que ninguém falou dólar nem centavo? São só os dois números, um atrás do outro. Quando você ouvir dois números seguidos, é preço.", "“Ça va faire” é vai dar. E no Québec, você ainda vai ouvir “piasse” no lugar de dólar, e “cenne” no lugar de centavo."],
+      ["Você quer pegar um carrinho no mercado, e ele pede uma moeda. Tem uma moeda de um dólar?", "“Loonie” é o apelido da moeda de um dólar, porque ela tem um pássaro chamado “loon”. A de dois dólares, claro, virou “toonie”.", "O “huard” é um pássaro que aparece na moeda de um dólar. Por isso a moeda ganhou o nome dele."],
+      ["Agora uma sequência que derruba muita gente. Setenta, oitenta, noventa. Escuta:", "A força fica no começo: “seventy”, “eighty”, “ninety”. Porque se a força for pro final, vira outro número. “Seventeen” é dezessete, “seventy” é setenta.", "Respira, que é matemática: setenta é sessenta e dez. Oitenta é quatro vintes. E noventa é quatro vintes e dez. No começo assusta, depois vira automático."],
+      ["E pra passar o seu telefone, você fala um número de cada vez:", "Dígito por dígito, com uma pausinha entre os grupos. Isso ajuda demais quem está anotando. E o zero, muita gente fala “oh”, como a letra.", "Número por número, com uma pausinha entre os grupos. No Québec é assim que se faz, e pra você é ótimo: não precisa pensar em noventa e oito."],
+    ],
+    en: {
+      regra: "Tem uma dúvida que aparece toda hora: “how much” ou “how many”? É simples. Se dá pra contar nos dedos, é “how many”. Quantos ingressos, quantas pessoas. Se não dá pra contar, ou se é preço, é “how much”. Olha na prática:",
+      erro: "Agora um clássico. Você está atrasado e quer avisar. A gente pensa em ter quinze minutos de atraso, mas em inglês quem está atrasado é você. É o verbo ser de novo. Diz assim:",
+      vida: "Uma curiosidade: o Canadá aposentou a moedinha de um centavo. Se você paga em dinheiro vivo, o valor é arredondado. No cartão, é o valor exato. Então não estranha se o troco vier com uma diferença pequenininha.",
+    },
+    fr: {
+      regra: "Em português, a gente diz são três e meia, e pronto. Em francês, não dá pra esconder a palavra horas: ela aparece sempre. “Il est trois heures et demie”. E pra perguntar preço, a mais fácil é “c'est combien?”. Olha os exemplos:",
+      erro: "Então o erro mais comum você já adivinhou, né? É esquecer justamente a palavra horas. Não some com ela. Fala assim:",
+      vida: "No Québec, você vai ver o preço escrito com vírgula e com o cifrão depois do número. Igualzinho à nossa vírgula. E se alguém falar em “piasses”, não se assuste: é só um jeito popular de dizer dólares.",
+    },
+    fim: "Minha sugestão pra essa semana: toda vez que olhar as horas no celular, fala em voz alta no idioma novo. São umas trinta vezes por dia, e não custa nada. Em poucos dias, número para de dar medo. Até a próxima!",
+  },
+  m3: {
+    ola: "Oi! Hoje é dia de balcão. Sabe quando você chega num lugar e a pessoa do outro lado começa: nome, data de nascimento, endereço? Nos primeiros meses no Canadá, isso acontece quase todo dia. Se você souber de cor essas respostas, metade do nervosismo vai embora. Vem comigo.",
+    f: [
+      ["A primeira pergunta que você vai ouvir é sobre a data de nascimento:", "Não precisa responder com frase completa. É só dizer a data: mês, dia e ano. E treina a sua, porque você vai repetir isso muitas e muitas vezes.", "Responde só com a data, começando com “le”. E treina a sua em casa, em voz alta, até sair sem pensar."],
+      ["Depois vem o sobrenome. E sobrenome brasileiro, você sabe, sempre dá trabalho. Vão te pedir pra soletrar:", "“Spell” é soletrar, letra por letra. E uma dica canadense: aqui, a letra z se chama “zed”, e não “zee” como nos Estados Unidos.", "“Épeler” é soletrar. E treina as letras do seu nome em casa, porque algumas mudam bastante de som. O e e o j são as campeãs da confusão."],
+      ["Aí perguntam da família. Eu sou uma pessoa casada, com dois filhos:", "Olha que interessante: em inglês, filho a gente tem mesmo, com “have”. E “kids” é o jeito carinhoso e comum. “Children” é mais de formulário.", "Repara no “on a”. No Québec, quase ninguém fala “nous” conversando. É “on” pra tudo: a gente tem, a gente vai, a gente mora."],
+      ["Se você está com alguém, vai querer apresentar. Este é meu companheiro, Lucas:", "“Partner” serve pra marido, esposa, namorado, namorada. Nos papéis da imigração, união estável aparece como “common-law partner”. Guarda esse nome.", "“Conjoint” é companheiro, e “conjointe”, companheira. Nos documentos, você vai ver “conjoint de fait”: é a união estável."],
+      ["E o seu trabalho? Por exemplo, se você é da enfermagem:", "Em inglês, profissão leva o artigo: “I'm a nurse”, “I'm a teacher”. E o “registered” quer dizer que a pessoa tem registro profissional.", "Profissão sem artigo, lembra? “Je suis infirmière”. Se for homem, “infirmier”. Agora pensa na sua profissão e monta a sua frase."],
+      ["Essa pergunta aparece até quando você compra pela internet. Qual é o seu código postal?", "O código canadense mistura letra e número. Você fala um por um, bem devagar. É o nosso CEP, só que com letras no meio.", "O código mistura letra e número: letra, número, letra, espaço, número, letra, número. Fala um de cada vez, sem pressa."],
+      ["E o endereço completo sai assim:", "O número vem antes do nome da rua. É o contrário do Brasil. Vinte e cinco, avenida Maple, apartamento três.", "O número também vem primeiro: vinte e cinco, avenida des Érables. “Érable” é bordo, a árvore da folhinha da bandeira."],
+      ["E uma pergunta de conversa boa, de pracinha, de escola. Quantos anos têm seus filhos?", "Olha o verbo ser aparecendo na idade outra vez: “how old are”. Quão velhos são. E a resposta vem curtinha: “five and eight”.", "Aqui é literalmente que idade têm os teus filhos. Muito parecido com o português, essa é um presente pra gente."],
+    ],
+    en: {
+      regra: "Vamos falar de dele e dela, que confunde muita gente. “His” é dele, “her” é dela. O que importa é quem é o dono, e não a coisa. E mais um detalhe: quando você fala de ele ou ela, o verbo ganha um s no fim. “She lives”, “he works”. Esse s é pequenininho, mas faz diferença. Escuta:",
+      erro: "E aqui mora uma confusão bem brasileira. A gente fala seu pra tudo: seu, de você, e seu, deles. Em inglês não dá. “Your” é só de você. Se a casa é dos seus pais, é “their”. Fica assim:",
+      vida: "Uma dica que evita dor de cabeça: escreve o seu nome igualzinho ao passaporte em todos os cadastros. Se você tem dois sobrenomes, coloca os dois, sempre. Um nome diferente em cada lugar vira problema lá na frente.",
+    },
+    fr: {
+      regra: "O possessivo em francês funciona como em português: combina com a coisa, não com o dono. “Son frère”, “sa sœur”. Só tem uma exceção, e ela existe por causa do som: se a palavra feminina começa com vogal, você usa “mon”, e não “ma”. É por isso que se diz “mon amie”. Ouve:",
+      erro: "E é bem aí que todo mundo tropeça. Amiga é feminino, então a gente quer dizer “ma amie”. Mas ficam duas vogais batendo, e o francês não gosta. Diz assim:",
+      vida: "Uma coisa interessante do Québec: a mulher mantém o próprio sobrenome depois de casar, em todos os documentos. E viver junto sem casar no papel é muito comum. Os formulários já trazem essa opção: “union de fait”.",
+    },
+    fim: "Sua tarefa é a mais útil de todas: grava no celular você dizendo seu nome soletrado, a data de nascimento e o endereço. Ouve, corrige, grava de novo. Quando perguntarem de verdade, vai sair no automático. Até já!",
+  },
+  m4: {
+    ola: "Chegou o dia. O avião pousou, você está na fila da imigração, com a pasta de documentos na mão e o coração acelerado. Respira. As perguntas são quase sempre as mesmas, e hoje você vai aprender cada uma delas. Quando chegar a sua vez, você já vai saber o que vem.",
+    f: [
+      ["O agente olha o seu passaporte e pergunta qual é o motivo da viagem:", "“Purpose” é propósito, motivo. Não é desconfiança, tá? É a pergunta padrão. Você responde com uma frase curta e tranquila.", "“But”, aqui, é objetivo. E o t no final, no Québec, muita gente pronuncia. A pergunta é padrão, responde curtinho."],
+      ["E essa é a resposta que tanta gente sonha em dar. Estou chegando como residente permanente:", "“Landing” é a palavra que eles usam pra essa primeira entrada, a chegada oficial. Não é só pousar o avião: é começar a vida nova.", "“J'arrive comme” é estou chegando como. Se você é mulher, diz “nouvelle résidente permanente”. Fala com orgulho, você mereceu."],
+      ["Ele vai pedir os papéis. Você entrega e diz: aqui estão.", "A “COPR” é a confirmação da sua residência permanente. Deixa ela junto do passaporte, fácil de pegar. E “here's” é o nosso aqui está.", "“Voici” é aqui está, pra qualquer coisa que você entrega. Deixa a confirmação junto do passaporte, fácil de achar."],
+      ["Aí vem a alfândega. O senhor, a senhora, tem alguma coisa a declarar?", "Declarar é avisar o que você está trazendo. Se não tiver nada, é só “no, nothing to declare”. Se tiver dúvida, avisa.", "“Quelque chose à déclarer”: alguma coisa a declarar. É bem parecido com o português. Na dúvida, avisa sempre."],
+      ["E eles querem saber, em especial, de comida, plantas e bichos:", "Aquele queijo da sua mãe, o café, o doce: fala tudo. Declarar não é problema nenhum. O que dá multa é esconder.", "Aquele queijo da família, o café, o doce: conta tudo. Declarar é tranquilo. O que dá multa é não falar."],
+      ["Se você está levando uma quantia alta, mais de dez mil dólares, precisa dizer:", "Olha só, levar mais de dez mil não é proibido. É só obrigatório avisar. E “cash” é dinheiro vivo.", "Levar mais de dez mil não é proibido, só é obrigatório avisar. E “argent comptant” é o dinheiro vivo."],
+      ["A sua mudança vem depois, de navio? Então entrega a lista das coisas que ainda vão chegar:", "“Goods to follow” são os bens que vêm depois. Faz essa lista antes de viajar. Ela evita que você pague imposto sobre as suas próprias coisas.", "“Biens à venir” são os bens que vão chegar. Prepara essa lista ainda no Brasil. Ela evita imposto sobre as suas próprias coisas."],
+      ["Passou pela imigração! Agora é achar a esteira das malas:", "“Baggage carousel”: é o carrossel das bagagens. E é uma imagem boa, né? As malas girando que nem num parquinho.", "“Carrousel à bagages”: o carrossel das malas. Você vai ver essa palavra nas placas, então já fica de olho."],
+      ["E se todo mundo foi embora e a sua mala não apareceu? Vai no balcão da companhia e diz:", "“Didn't arrive”: não chegou. Depois do “didn't” o verbo volta pra forma normal, “arrive”. Não precisa mudar mais nada.", "“N'est pas arrivée”: não chegou. No dia a dia, você vai ouvir “est pas arrivée”, sem o “ne”. Os dois são entendidos."],
+    ],
+    en: {
+      regra: "Todo mundo aprende que futuro é “will”. Mas na vida real tem uma diferença. Se o plano já está decidido, você usa “going to”: “I'm going to live in Winnipeg”. Se você resolveu agora, naquele segundo, é “will”: “I'll get my documents”. Olha a diferença:",
+      erro: "E o tropeço de sempre: colocar um “to” depois do “will”. Não vai. E como ficar no hotel já é um plano, o melhor mesmo é usar “going to”. Assim:",
+      vida: "O agente vai fazer perguntas curtas e secas. Não é má vontade, é o trabalho dele. Responde só o que ele perguntou, com os documentos na mão. Não precisa contar a história toda. E, na dúvida, declara.",
+    },
+    fr: {
+      regra: "Pra falar de planos em francês, você já tem tudo pronto na cabeça, porque é igual ao português. Eu vou morar: “je vais habiter”. É o verbo ir, mais o outro verbo no infinitivo. Só isso. Ouve:",
+      erro: "Só não coloca nada no meio, combinado? A gente às vezes sente vontade de enfiar um “à” ali entre os dois verbos. Não precisa. É direto:",
+      vida: "Se você foi selecionado pelo Québec, tem um documento a mais na sua pasta: o “CSQ”, o certificado de seleção. E no aeroporto de Montréal você pode escolher ser atendido em francês ou em inglês.",
+    },
+    fim: "Faz assim: pede pra alguém da sua casa ser o agente. Dá a lista de perguntas pra essa pessoa, senta do outro lado da mesa e responde. Pode rir, vale errar. No dia de verdade, vai parecer que você já passou por ali. Boa viagem!",
+  },
+  m5: {
+    ola: "Oi, tudo bem? Hoje a gente vai sair pra rua. Você precisa chegar num lugar, o celular ficou sem bateria, e o jeito é perguntar. Perguntar é fácil. Difícil é entender a resposta, né? Então a gente vai treinar os dois lados.",
+    f: [
+      ["Você para alguém na calçada e pergunta como chega ao centro:", "“Downtown” é o centro da cidade, e não leva “to”: é “get downtown”, direto. E lembra do “excuse me” antes de tudo.", "“Comment je fais pour aller” é como eu faço pra ir. É a mesma ordem do português. Decora esse começo, que ele serve pra qualquer lugar."],
+      ["E a pessoa responde: vira à esquerda no semáforo, fica à direita.", "“Lights” é o semáforo. Quando for ouvir, pesca só as palavras que importam: “left”, “lights”, “right”. O resto é enfeite.", "No Québec, semáforo é “les lumières”, as luzes. E esse “pis” é um “puis” encurtado, quer dizer e depois. Você vai ouvir umas mil vezes por dia."],
+      ["Pode ser que mandem você pegar o metrô e fazer baldeação:", "“Transfer” é trocar de linha. Uma dica: em Toronto o metrô é “subway”, mas em Vancouver se chama “SkyTrain”.", "“Prends” é pega, com quem você trata por tu. E “faire un transfert” é fazer baldeação. Fácil, né?"],
+      ["Chegou na estação, e precisa colocar dinheiro no cartão. Onde eu recarrego?", "“Load” é carregar. Cada cidade tem o seu cartão: “Presto” em Toronto, “Compass” em Vancouver. Mas a frase é a mesma.", "“Recharger” é recarregar, sem mistério. O “OPUS” é o cartão de Montréal. Em outra cidade, diz só “ma carte”."],
+      ["No ponto, você quer ter certeza. Esse ônibus vai pro aeroporto?", "“Go to the airport”. Troca o final e a frase serve pra tudo: “to the hospital”, “to the mall”. Pergunta pro motorista sem medo.", "No Québec se fala “autobus”. E repara que “à” com “l'aéroport” fica juntinho: “à l'aéroport”."],
+      ["Às vezes nem precisa de ônibus. São uns dez minutos a pé:", "Olha que jeito curioso: “a ten-minute walk”, uma caminhada de dez minutos. E “minute” fica sem s, porque ali ele funciona como adjetivo.", "“À peu près” é mais ou menos. Fala rapidinho, tudo junto. É um ótimo jeito de não se comprometer com o horário."],
+      ["E se você está de carro? Onde é que eu posso estacionar?", "“Park” é estacionar. E a placa que você precisa procurar é “parking”. No oeste, prédio de estacionamento se chama “parkade”, só lá.", "“Stationner” parece com estacionar, é da mesma família. Na França diriam “se garer”, mas aqui é “se stationner”."],
+      ["Uma última, que evita multa. Posso virar à direita com o sinal vermelho?", "Na maior parte do Canadá pode, depois de parar completamente e ver se não vem ninguém. Mas sempre olha a placa, porque tem lugar que não pode.", "Atenção nesta: na ilha de Montréal, não pode virar no vermelho. No resto do Québec, em geral pode, parando antes. Olha sempre a placa."],
+    ],
+    en: {
+      regra: "Pra dar instrução, o inglês é bem econômico: o verbo puro, sem ninguém na frente. “Turn left”. “Go straight”. Agora, tem um detalhe gostoso: no ônibus, no trem, você está “on”. No carro, no táxi, você está “in”. Um truque: se dá pra ficar de pé lá dentro, é “on”. Ouve:",
+      erro: "Pra descer do ônibus, a gente quer dizer “go down”, que é descer escada. No transporte, é “get off”. E pra subir, “get on”. Então, na hora de avisar:",
+      vida: "Você vai reparar numa coisa bonita: muita gente agradece ao motorista quando desce. Diz um “thank you!” alto, lá da porta. Faz isso também. E na escada rolante, fica à direita, que a esquerda é de quem tem pressa.",
+    },
+    fr: {
+      regra: "Tem uma regrinha de junção que parece com o português. A gente não diz em o, diz no. Em francês, “à” mais “le” vira “au”, e “de” mais “le” vira “du”. “Au métro”, “du parc”. Se for feminino, não junta nada. Ouve com atenção:",
+      erro: "Então o erro típico é falar as duas palavrinhas separadas. É como dizer vou a o metrô. A gente entende, mas soa estranho. O certo é:",
+      vida: "Em Montréal, o cartão do transporte se chama “OPUS”. E se você aprendeu que estacionamento é “parking”, isso é coisa da França. No Québec, a placa diz “stationnement”.",
+    },
+    fim: "Desafio da semana: escolhe um caminho que você faz todo dia, até a padaria, por exemplo, e vai narrando em voz baixa. Vira à esquerda, segue reto, atravessa. Quando alguém te explicar um caminho lá, seu ouvido já vai conhecer as palavras.",
+  },
+  m6: {
+    ola: "Hoje a aula é gostosa: comida e compras! Você vai entrar num café, pedir, pagar, dar gorjeta, e ainda devolver uma blusa que não serviu. São conversas curtas, que se repetem todo santo dia. Por isso mesmo elas são o melhor treino que existe.",
+    f: [
+      ["Você está no balcão e quer um café, médio, com bastante creme e bastante açúcar:", "“Double-double” são dois cremes e dois açúcares. É tão canadense que está até no dicionário daqui. E “can I get” é o jeito natural de pedir.", "“Je vais prendre” é vou querer. Essa é a sua frase de ouro pra pedir qualquer coisa, em qualquer lugar."],
+      ["E a pessoa te devolve uma pergunta, bem rápida. Pra comer aqui ou pra levar?", "São palavras curtinhas, e elas saem voando: “for here or to go?”. Responde com um pedacinho só: “to go, please”.", "“Pour ici” ou “pour emporter”. Você só precisa repetir o pedaço que quer. No Québec, também se ouve “pour apporter”."],
+      ["Agora você está num restaurante, já comeu, e quer a conta:", "“Bill” é a conta. E “could we get”, com “please” no final, é educado na medida. Nada de fazer sinal de assinar no ar, hein?", "No Québec, conta é “la facture”. Se você disser “l'addition”, todo mundo entende, mas aí você está falando como na França."],
+      ["Saiu com os amigos? Dá pra dividir a conta?", "“Split” é dividir. Aqui é super normal cada um pagar o seu. O garçom muitas vezes até pergunta antes.", "“Factures séparées” são contas separadas. Aqui é super normal, o garçom muitas vezes já pergunta."],
+      ["Na hora do cartão, vão perguntar: aproximação ou inserir?", "“Tap” é encostar, “insert” é colocar o cartão. Uma palavra resolve: “tap”. E depois a maquininha te mostra as opções de gorjeta.", "“Sans contact” é por aproximação. “La puce” é o chip. A palavra também quer dizer pulga, olha que engraçado."],
+      ["No mercado, a pergunta é outra. Precisa de sacola?", "Se você trouxe a sua, responde “no, I'm good”. É um não, obrigado, bem natural. A sacola costuma ser paga, então vale levar de casa.", "“Avez-vous besoin de” é você precisa de. Se trouxe a sua sacola, é só dizer “non, merci”."],
+      ["Você entrou numa loja só pra olhar, e já vem alguém querendo ajudar. Só estou dando uma olhadinha:", "“Browsing” é olhar sem compromisso, igual quando você navega na internet. Com um “thanks” no fim, fica simpático.", "“Je fais juste regarder”: tipo estou só olhando. É bem do Québec, soa natural e simpático."],
+      ["A blusa não serviu. Você volta e pergunta se dá pra devolver:", "“Return” é devolver. E guarda bem o “receipt”, o recibo. Aliás, o p dessa palavra não tem som nenhum: “receipt”.", "“Retourner” é devolver, “le reçu” é o recibo. Guarda o recibo sempre, porque sem ele fica bem mais difícil."],
+      ["E tem uma surpresa que pega todo recém-chegado. O preço da etiqueta não inclui o imposto:", "Então, viu um preço na prateleira? No caixa vai ser um pouco mais. Não é erro nem golpe, é a “tax”, que varia de província pra província.", "O preço da prateleira é um, o do caixa é outro, um pouco maior. Não é golpe. São “les taxes”, que entram só no final."],
+    ],
+    en: {
+      regra: "Quero te ensinar uma coisa que muda como as pessoas te enxergam. Dizer “I want” não está errado, mas soa seco, como quem dá ordem. Troca por “I'd like”, ou por uma pergunta: “can I get”, “could I have”. Mesmo café, muito mais simpatia. Ouve:",
+      erro: "Então, na próxima vez que for pedir um café, segura o “I want”. A gente fala eu quero no Brasil com um sorriso e fica ótimo. Lá, o que carrega a educação é a frase. Diz assim:",
+      vida: "Sobre a gorjeta: em restaurante com garçom, o normal é entre quinze e vinte por cento. A maquininha já traz as opções prontas, você só escolhe. No Brasil isso vem na conta, lá é você que decide na hora.",
+    },
+    fr: {
+      regra: "Em português a gente fala quero café, e pronto. Em francês falta alguma coisa: precisa daquele pedacinho, “du”, “de la”, “des”. É como dizer quero do café, um pouco de café. E quando a frase é negativa, tudo isso vira só “de”. Olha:",
+      erro: "Repara então nos dois ajustes aqui. Primeiro, entra o “du” antes do café. Segundo, troca o “je veux”, que soa mandão, pelo “je voudrais”: eu gostaria. Muda tudo:",
+      vida: "Cuidado com o nome das refeições! No Québec, “déjeuner” é o café da manhã, “dîner” é o almoço, e “souper” é o jantar. Se te convidarem pra “dîner”, não apareça às oito da noite, tá?",
+    },
+    fim: "Hoje mesmo você pode treinar: quando for tomar café, faz o pedido em voz alta, como se tivesse alguém no balcão. Pede, responde se é pra levar, paga e agradece. Trinta segundos, e você fez a cena inteira. Bom apetite!",
+  },
+  m7: {
+    ola: "Oi! Hoje a gente vai procurar apartamento. Essa é uma das primeiras grandes tarefas de quem chega, e tem muito detalhe escondido: o que está incluído, se é aquecido, quanto tempo dura o contrato. Quem sabe perguntar, não cai em roubada. Bora ver as perguntas certas.",
+    f: [
+      ["Você liga e diz o que está procurando. Um apartamento de dois quartos:", "“Two-bedroom”: aqui o que se conta são os quartos. E “looking for” é procurar. “I'm looking for”, e você completa com o que quiser.", "No Québec eles contam os cômodos, e não só os quartos. Um “quatre et demie” costuma ter dois quartos, sala e cozinha. E a metade? É o banheiro!"],
+      ["Agora a pergunta que mais importa: quanto é o aluguel, e o que vem junto?", "Repara que são duas perguntas numa só. O “what's included” é a parte que faz diferença no seu bolso, então nunca esqueça dela.", "O “qu'est-ce qui est inclus” é a parte que mexe com o seu bolso. E olha o “pis” aparecendo de novo, no lugar do e."],
+      ["Principalmente a conta de luz. A luz está incluída?", "Aqui vai uma que ninguém adivinha: “hydro” é a conta de luz! Porque muita da energia do Canadá vem de hidrelétrica.", "É a palavra que você já imagina, “électricité”. Muita gente também fala “l'hydro”, por causa da companhia de energia."],
+      ["E no inverno canadense, essa aqui vale ouro. O aquecimento está incluído?", "“Heated” é aquecido. Um aluguel um pouco mais caro, mas “heated”, pode sair mais barato no fim do mês. Faz as contas.", "“Chauffé” é aquecido. Um aluguel mais caro, mas “chauffé”, às vezes sai mais barato no fim das contas."],
+      ["Gostou? Então marca uma visita:", "“Come see it” é vir ver. E o “could”, no meio, deixa o pedido gentil. Você já conhece esse truque.", "“Visiter” é só pra lugares, tá? Visitar pessoas é outra coisa, a gente diz “rendre visite”."],
+      ["Visitou, adorou, e quer fechar. Um contrato de um ano:", "“Lease” é o contrato de aluguel. Fala com o som de i bem comprido: “lease”. E lê tudo antes de assinar, mesmo que demore.", "“Bail” é o contrato. No Québec, a maioria começa em primeiro de julho. Nesse dia, a cidade inteira se muda ao mesmo tempo, é uma loucura!"],
+      ["Você já está morando lá, e aparece um problema. Um vazamento embaixo da pia:", "“Leak” é vazamento, “sink” é pia. E pra dizer que existe alguma coisa num lugar, é sempre “there's”. Nunca “have”.", "“Fuite” é vazamento, e também quer dizer fuga. Faz sentido: a água está fugindo. E “il y a” é o nosso tem."],
+      ["Outra coisa do dia a dia: tem lavanderia no prédio?", "Muitos prédios têm uma sala com máquinas pra todo mundo. Se for dentro do apartamento, o anúncio diz “in-suite laundry”.", "“Buanderie” é a lavanderia. Muitos prédios têm uma sala com máquinas pra todo mundo, geralmente no subsolo."],
+      ["E uma pergunta que a gente, do Brasil, nem pensaria em fazer. A remoção da neve está incluída?", "“Snow removal”. Pode parecer detalhe em julho, mas em janeiro alguém tem que tirar aquela neve toda. Melhor saber antes se é você.", "“Déneigement”: tirar a neve. Em julho parece detalhe, mas em janeiro alguém vai ter que pegar na pá. Melhor saber se é você."],
+    ],
+    en: {
+      regra: "Três perguntas resolvem quase tudo num aluguel. Se é sobre o que vem no preço: “is it included?”. Se é sobre o que o apartamento tem: “does it have?”. E quando algo quebrou e continua quebrado, você conta há quanto tempo: “it's been leaking since Monday”. Ouve:",
+      erro: "A gente diz tem lavanderia no prédio? e quer usar o verbo ter. Mas esse tem, no fundo, quer dizer existe. E existir, em inglês, é “there is”. Então a pergunta fica:",
+      vida: "Agora, falando sério: nunca manda dinheiro antes de ver o lugar e assinar o contrato. Golpe de aluguel existe, e quem mais cai é recém-chegado. Se o preço está bom demais e o dono está viajando, desconfia.",
+    },
+    fr: {
+      regra: "Guarda duas pecinhas. “Il y a” é o nosso tem, de existir. E “depuis” é desde, ou há. O segredo do “depuis” é que o verbo fica no presente, igual em português: não funciona desde segunda. Se ainda está acontecendo, é presente. Ouve:",
+      erro: "Então olha o deslize: a torneira ainda está pingando, mas a pessoa colocou o verbo no passado. Se continua, deixa no presente:",
+      vida: "Uma informação que protege o seu bolso: no Québec, o proprietário não pode exigir depósito de garantia. Se pedirem, você já sabe. E lembra do primeiro de julho: quem procura apartamento começa meses antes.",
+    },
+    fim: "Tarefa prática: abre um site de aluguel da cidade que você quer e lê três anúncios inteiros. Você vai reconhecer um monte de palavras de hoje. E isso, eu te garanto, dá uma alegria enorme. Até a próxima!",
+  },
+  m8: {
+    ola: "Oi, sou a Clara. Ninguém quer precisar desta aula, mas todo mundo precisa dela. Ficar doente longe de casa já é ruim. Ficar doente sem saber explicar o que está sentindo é pior ainda. Então hoje a gente vai deixar isso pronto, com calma, pra você nunca passar aperto.",
+    f: [
+      ["O primeiro passo é marcar uma consulta com um médico de família:", "“Book” aqui não é livro, é marcar. “Book an appointment”. Serve pro médico, pro dentista, pro cabeleireiro.", "“Prendre rendez-vous” é marcar horário. E no Canadá, tudo na saúde começa pelo “médecin de famille”."],
+      ["Mas pode demorar pra você conseguir um. Aí você explica: ainda não tenho médico de família.", "O “yet” no final é o ainda. E não se preocupa, essa é uma situação muito comum. Entra na lista de espera assim que chegar.", "“Pas encore” é ainda não. É uma situação super comum. Se inscreve na lista de espera assim que chegar, porque demora."],
+      ["Você também vai precisar do cartão de saúde. Onde eu peço o meu?", "“Apply for” é solicitar. E “health card” é o cartão da sua província. Ele é tão importante quanto o passaporte, carrega sempre com você.", "“Faire ma demande” é fazer o meu pedido. No Québec, o cartão é da RAMQ, e todo mundo chama de “carte soleil”, por causa do solzinho desenhado nele."],
+      ["Não tem médico, e está passando mal hoje. Tem alguma clínica sem hora marcada por aqui?", "“Walk-in”: você entra andando, sem marcar. É exatamente isso. Chega cedo, porque a fila anda por ordem de chegada.", "“Sans rendez-vous”: sem hora marcada. Vale ligar antes ou olhar na internet, porque muitas pedem pra você reservar um lugar no mesmo dia."],
+      ["Chegou a sua vez. O médico pergunta o que você tem. Dor de garganta e febre, desde ontem:", "“Sore throat” é garganta doendo. E repara no “I've had”: você começou a sentir ontem e ainda sente. Esse é o jeito de dizer isso.", "“J'ai mal à”, e a parte do corpo. Essa é a fórmula. “Mal à la gorge”, “mal à la tête”. Troca o final e você explica qualquer dor."],
+      ["Isto aqui você precisa saber dizer sem pensar. Tem alergia a um remédio? Fala logo:", "“I'm allergic to”, e o nome do que te faz mal. Se você tem alguma alergia, aprende essa palavra hoje mesmo. É sério.", "“Allergique à”. Se você tem alguma alergia, descobre hoje mesmo como se diz em francês. Essa não dá pra improvisar."],
+      ["Com a receita na mão, você vai à farmácia:", "“Fill a prescription” é aviar a receita. Eles preparam a quantidade exata, e colocam o seu nome no potinho.", "“Ordonnance” é a receita médica. E “faire remplir” é aviar. Eles preparam a quantidade certinha pra você."],
+      ["E a frase que eu espero que você nunca use. Chama a emergência!", "Fala o número em inglês: “nine-one-one”. Um de cada vez. E quando atenderem, diz primeiro onde você está. O resto vem depois.", "“Neuf-un-un”, um número de cada vez. Quando atenderem, diz primeiro onde você está. Depois explica o resto."],
+    ],
+    en: {
+      regra: "O segredo pra falar de sintoma é este: se começou antes e ainda está doendo, você diz “I've had”. Depois escolhe: “for”, com a duração, por três dias. Ou “since”, com o começo, desde domingo. Só isso já deixa o médico com a informação certa. Ouve:",
+      erro: "A gente diz estou com dor de cabeça, e aí sai um “I'm with”. Em inglês, ninguém está com dor. A pessoa tem dor. Sempre “have”:",
+      vida: "Guarda esses dois números. Nove, um, um é emergência, risco de vida. Oito, um, um é pra dúvida: na maioria das províncias, uma enfermeira te atende por telefone e te diz se dá pra esperar ou se é melhor ir ao hospital.",
+    },
+    fr: {
+      regra: "Francês é ótimo pra reclamar de dor: uma fórmula só. “J'ai mal à”, mais o lugar. Só lembra daquela junção: se o lugar é masculino, vira “au”. “Mal au dos”, dor nas costas. E pro tempo, presente com “depuis”. Ouve:",
+      erro: "O nosso estou com dor de cabeça não funciona ao pé da letra. Em francês, você tem mal na cabeça. Fica assim:",
+      vida: "Guarda dois números. Nove, um, um é emergência. Oito, um, um é o Info-Santé: uma enfermeira te escuta e te orienta. E em cada região tem um “CLSC”, que é o centro de saúde público.",
+    },
+    fim: "Faz uma coisa por mim: escreve num papel as suas alergias, os remédios que você toma, e um contato de emergência, tudo no idioma novo. Guarda na carteira. Tomara que nunca precise. Se cuida, e até a próxima!",
+  },
+  m9: {
+    ola: "Oi! Hoje é dia de burocracia. Banco, documento, imposto. Eu sei, ninguém fica animado. Mas olha: resolver isso logo nas primeiras semanas é o que abre as portas pra todo o resto: trabalho, aluguel, celular. Então vamos passar por essa juntos, um passo de cada vez.",
+    f: [
+      ["Primeira parada: o banco. Você quer abrir uma conta corrente:", "“Chequing account” é a conta do dia a dia. Muitos bancos têm conta especial pra quem acabou de chegar. Pergunta, porque costuma ser de graça por um tempo.", "“Compte chèques” é a conta do dia a dia. Diz que você é “nouvel arrivant”, porque muitos bancos têm oferta pra quem acabou de chegar."],
+      ["Segunda parada: o número que te deixa trabalhar. É mais ou menos o nosso CPF:", "Todo mundo chama pela sigla: “SIN”. Sem ele, ninguém pode te contratar. E cuida bem dele, não sai mostrando por aí.", "Em francês, a sigla é “NAS”. Sem ele, ninguém pode te contratar. Cuida bem desse número, não sai mostrando pra qualquer um."],
+      ["Antes de ir, vale perguntar que documentos levar:", "“ID” é documento de identidade. Fala as duas letrinhas. Essa pergunta economiza uma viagem perdida, então faz sempre.", "“Pièces d'identité” são os documentos. Pergunta sempre antes de ir, e você economiza uma viagem perdida."],
+      ["Aqui tem uma coisa nova pra gente. Como é que eu construo o meu histórico de crédito?", "Lá, todo mundo começa do zero. “Build” é construir, e é isso mesmo, tijolinho por tijolinho: um cartão com limite baixo, pago inteiro, todo mês.", "“Bâtir” é construir. E é isso mesmo, tijolinho por tijolinho: um cartão com limite baixo, pago inteiro, todo mês."],
+      ["Precisa mandar dinheiro pra alguém? Existe uma espécie de Pix canadense:", "“e-Transfer”. Você manda pelo e-mail ou pelo telefone da pessoa. Se dividirem uma pizza com você, é assim que vão pedir a sua parte.", "“Virement” é transferência. “Interac” é o nome do sistema. Você manda pelo e-mail ou pelo telefone da pessoa, bem simples."],
+      ["Pra resolver coisas do governo federal, você procura o escritório do Service Canada:", "“Nearest” é o mais próximo. Troca o final e a frase funciona pra farmácia, banco, correio. É uma daquelas frases coringa.", "“Le plus proche” é o mais próximo. Troca o lugar e a frase vale pra farmácia, banco, correio. É uma frase coringa."],
+      ["Quer dirigir? Então precisa resolver a carteira brasileira:", "“Driver's licence”. Cada província tem a sua regra pra trocar: umas aceitam parte da sua experiência, outras pedem prova. Pesquisa a sua antes.", "“Permis de conduire” é a carteira de motorista. No Québec, quem cuida disso é a SAAQ. Olha as regras no site antes de ir."],
+      ["E uma vez por ano, tem o imposto de renda. O prazo é trinta de abril:", "“File my taxes” é entregar a declaração. Mesmo que você tenha ganhado pouco, vale declarar: é assim que você recebe alguns benefícios.", "“Faire mes impôts” é fazer a declaração. Mesmo que você tenha ganhado pouco, vale fazer: é assim que chegam alguns benefícios."],
+    ],
+    en: {
+      regra: "Quer soar muito mais educado com uma mudança só? Faz a pergunta de um jeito indireto. Em vez de o que eu preciso levar, você diz: você poderia me dizer o que eu preciso levar? “Could you tell me”. E aí vem a parte boa: o resto da frase fica na ordem normal, sem inverter nada. Ouve:",
+      erro: "E justamente porque a gente estudou tanto a inversão da pergunta, sai tudo invertido. Depois de “can you tell me”, relaxa. É ordem de frase normal:",
+      vida: "Sobre o “SIN”: só três pessoas precisam dele, o seu patrão, o seu banco e o governo. Se alguém ligar dizendo que é do governo e pedir esse número, desliga. É golpe, e é muito comum.",
+    },
+    fr: {
+      regra: "Três jeitos de dizer que precisa. “Il faut” é a regra geral: é preciso. “Je dois” é o que você tem que fazer. E “j'ai besoin de” é aquilo de que você precisa. E pra pedir informação com elegância, começa com “pourriez-vous me dire”. Ouve:",
+      erro: "A gente diz eu preciso, com um verbo só, e quer fazer igual. Só que “besoin” não é verbo. É como dizer eu tenho necessidade. Então não esquece do “j'ai”:",
+      vida: "Quem mora no Québec faz duas declarações de imposto: uma pro governo federal, outra pro Revenu Québec. Muita gente esquece da segunda no primeiro ano. Você não vai esquecer, porque eu acabei de te avisar.",
+    },
+    fim: "Fechamos a parte chata, e você foi muito bem. Uma dica: faz uma listinha com esses passos, na ordem. Conta, número pra trabalhar, cartão de saúde, carteira. Ir riscando cada um dá uma sensação ótima. Até logo!",
+  },
+  m10: {
+    ola: "Oi! Hoje a gente vai atrás de emprego. E eu quero começar com uma coisa importante: a sua experiência no Brasil vale. O que muda é o jeito de apresentar. Então vamos aprender a contar o que você já fez, de um jeito que o canadense entenda.",
+    f: [
+      ["Alguém te pergunta o que você está procurando. Uma vaga de tempo integral:", "“Full-time” é tempo integral. O contrário é “part-time”, meio período. Usa essa frase com todo mundo que você conhecer, porque muita vaga vem de indicação.", "“À temps plein” é tempo integral, e “à temps partiel”, meio período. Fala isso pra todo mundo que você conhecer. Muita vaga vem de indicação."],
+      ["Você viu um anúncio e quer se candidatar. Olha o exemplo de uma vaga num armazém:", "“Apply for” é se candidatar a. Guarda os dois juntos, porque sem o “for” a frase fica manca. Depois dele, vem o nome da vaga.", "“Postuler” é se candidatar. Não confunde com postular do português, que é coisa de advogado. Aqui é a palavra normal pra vaga."],
+      ["No e-mail, você manda o currículo em anexo:", "“Resume” é o currículo. E “attached” é em anexo. Essa frase é pronta, copia e cola. Só não esquece de anexar de verdade!", "“Ci-joint” é em anexo. É uma frase pronta, pode copiar e colar. Só não esquece de anexar de verdade!"],
+      ["Agora fala da sua experiência. Cinco anos de atendimento ao cliente:", "“Customer service” é uma das experiências mais valorizadas aqui. Já trabalhou em loja, em recepção, em telefone? Isso conta.", "“Service à la clientèle” é atendimento ao cliente. Loja, recepção, telefone: tudo isso conta, e é muito valorizado."],
+      ["E você também pode perguntar, viu? Entrevista é via de mão dupla. É uma vaga permanente?", "“Permanent” é sem data pra acabar. A vaga com data marcada pra terminar se chama “contract”, ou “temporary”.", "“Permanent” é sem data pra acabar. O contrário é “temporaire”, ou “contractuel”, quando tem prazo."],
+      ["Quanto paga por hora?", "No Canadá, o salário de muitas vagas é dito por hora, não por mês. “Rate” é o valor. Pra ter uma ideia do mês, multiplica por uns cento e sessenta.", "“Taux horaire” é o valor por hora. Aqui se fala o salário por hora, não por mês. E “c'est quoi” é bem informal, bem da conversa."],
+      ["E uma pergunta que pode valer muito dinheiro. Tem benefícios?", "“Benefits” é o pacote extra: dentista, remédio, óculos. Como a saúde pública não cobre dentista pra todo mundo, isso pesa bastante na decisão.", "“Avantages sociaux” é o pacote extra: dentista, remédio, óculos. Pesa bastante na hora de decidir entre duas vagas."],
+      ["Vão querer saber se você pode trabalhar no país. Diz com segurança:", "“Legally entitled” é uma expressão que você vai ver em quase todo formulário. Se você é residente permanente, a resposta é sim, e ponto.", "“J'ai le droit de” é eu tenho o direito de. Se você é residente permanente, a resposta é sim, com toda a tranquilidade."],
+      ["E o seu diploma do Brasil? Se já foi avaliado, você conta:", "“Credentials” são os seus diplomas. A WES é uma das empresas que comparam o seu estudo com o canadense. O seu diploma continua valendo, só ganha uma tradução oficial.", "“Diplômes” são os diplomas. E “évalués” é avaliados. A WES é uma das empresas que comparam o seu estudo com o canadense."],
+    ],
+    en: {
+      regra: "Aqui está a chave do currículo falado. Acabou, tem data? Passado simples: “I worked at a bank”. Ainda faz até hoje? Aí é “I've worked”. Parece detalhe, mas é assim que o entrevistador entende se você ainda está no emprego ou se já saiu. Ouve:",
+      erro: "Em português, a gente diz trabalho aqui desde dois mil e vinte e um, com o verbo no presente. Em inglês não dá. Com “since”, você precisa do “have”:",
+      vida: "O currículo canadense é enxuto: uma ou duas páginas, sem foto, sem idade, sem estado civil. E tem uma coisa linda: trabalho voluntário conta como experiência. É um ótimo jeito de começar e de conhecer gente.",
+    },
+    fr: {
+      regra: "Olha que beleza: aqui o francês pensa como o português. Trabalho em vendas há seis anos: verbo no presente, mais “depuis”. E o que já acabou vai pro passado: “j'ai travaillé dans une banque”. Ouve:",
+      erro: "O erro é o contrário do que você imagina: a pessoa ainda trabalha lá, mas coloca no passado. Aí o entrevistador acha que você saiu. Se continua, é presente:",
+      vida: "Uma coisa pra pesquisar cedo: no Québec, algumas profissões, como enfermagem e engenharia, pedem registro numa ordem profissional, e uma prova de francês. Quanto antes você começar esse processo, melhor.",
+    },
+    fim: "Sua missão agora: conta a sua experiência em três frases. O que você fez, por quanto tempo, e o que você está procurando. Só três. Treina até sair com orgulho, porque tem muito do que se orgulhar aí. Boa sorte!",
+  },
+  m11: {
+    ola: "Oi! Você mandou o currículo, e te chamaram. Parabéns, isso já é uma vitória. Agora vem a entrevista. E a entrevista canadense tem um jeito próprio: eles não querem ouvir que você é uma pessoa esforçada, eles querem histórias. Hoje eu vou te ensinar a contar as suas.",
+    f: [
+      ["Quase toda entrevista começa igual. Me fala um pouco sobre você:", "Atenção: não é pra contar a sua vida desde a infância. É um minuto: o que você faz, o que já fez de bom, e por que está ali.", "Não é pra contar a vida desde a infância, tá? É um minuto: o que você faz, o que já fez de bom, e por que está ali."],
+      ["Você pode falar de como trabalha. Em equipe, e aprendendo rápido:", "“Team player” é quem joga pelo time. É uma boa frase, mas sozinha é fraca. Logo depois, emenda um exemplo. Sempre um exemplo.", "“Esprit d'équipe” é espírito de equipe. É uma boa frase, mas sozinha é fraca. Emenda logo um exemplo de verdade."],
+      ["Eles vão querer saber por que você quer justamente esta vaga:", "“Role” é a função, a vaga. A melhor resposta mostra que você pesquisou a empresa. Cita uma coisa concreta que chamou a sua atenção.", "“Ce poste” é esta vaga. A melhor resposta mostra que você pesquisou a empresa. Cita uma coisa concreta que te chamou a atenção."],
+      ["E aí vem o tipo de pergunta mais importante de todos. Me conta de uma vez em que você atendeu um cliente difícil:", "Ouviu “tell me about a time”? Então eles querem uma história real, com começo, meio e fim. Já leva umas três prontas de casa.", "Ouviu “parlez-moi d'une fois”? Eles querem uma história real, com começo, meio e fim. Leva umas três prontas de casa."],
+      ["Uma boa resposta tem número. No meu último emprego, treinei seis pessoas:", "Viu a força do número? Treinei gente nova é vago. Treinei seis pessoas, dá pra enxergar. Procura os números da sua história.", "Viu a força do número? Treinei gente nova é vago. “Six nouveaux employés”, dá pra enxergar. Procura os seus números."],
+      ["Essa pergunta assusta muita gente. Você tem experiência canadense?", "Se não tem, não se desculpa. Diz “not yet, but”, ainda não, mas, e conta algo que você fez no Brasil e que serve ali.", "Se não tem, não peça desculpas. Diz “pas encore, mais”, ainda não, mas, e conta algo do Brasil que serve pra aquela vaga."],
+      ["Uma hora chega o assunto dinheiro. Quanto você espera ganhar?", "Nunca vai pra entrevista sem pesquisar. Responde com uma faixa, de tanto a tanto, e não com um número só. Isso te dá espaço pra negociar.", "“Attentes salariales” é a pretensão salarial. Pesquisa antes, e responde com uma faixa, de tanto a tanto. Assim sobra espaço pra negociar."],
+      ["No final, eles perguntam se você tem dúvidas. Tenha sempre! Por exemplo, como é um dia típico?", "É uma pergunta ótima, porque mostra que você já se imagina trabalhando ali. E de quebra, você descobre se vai gostar.", "“Une journée typique” é um dia típico. Mostra que você já se imagina ali, e de quebra você descobre se vai gostar."],
+      ["E pra encerrar com chave de ouro, agradece e mostra interesse:", "“I look forward to” é estou ansioso por, no bom sentido. E repara: depois vem “hearing”, com ing. É uma expressão fechada, decora inteira.", "“Au plaisir” é uma despedida calorosa, bem do Québec. Pode usar em e-mail também. Fecha a conversa com simpatia."],
+    ],
+    en: {
+      regra: "Existe um mapa pra contar história em entrevista, e ele se chama “STAR”. Primeiro, a situação. Depois, a sua tarefa. Aí, o que você fez. E no fim, o resultado. E fala “I”, eu fiz, não nós fizemos. Aqui, isso não é falta de humildade. Ouve umas frases que ajudam:",
+      erro: "A gente adora dizer que é uma pessoa muito trabalhadora. O problema é que todo mundo diz. Não troca só a palavra, troca a ideia: em vez de adjetivo, uma prova. Olha a diferença:",
+      vida: "No mesmo dia da entrevista, manda um e-mail curtinho agradecendo. Duas linhas. Muita gente não manda, e por isso quem manda é lembrado.",
+    },
+    fr: {
+      regra: "Pra contar história em francês, você usa dois passados, igual em português. O cenário, como as coisas eram, vai no “imparfait”. O que aconteceu, a ação, vai no “passé composé”. O cliente estava irritado, então eu liguei pra ele. Estava, liguei. Você já faz isso sem pensar! Ouve:",
+      erro: "O deslize é usar o passado da ação pra descrever o que era rotina. Se em português você diria trabalhava e havia, em francês é “imparfait”:",
+      vida: "Começa sempre com “vous” na entrevista. No Québec, é bem comum a pessoa logo propor o “tu”. Espera ela convidar, e aí acompanha. Não é falta de profissionalismo, é o jeito daqui.",
+    },
+    fim: "Hoje eu quero que você escolha uma história sua. Uma só. Um problema que você resolveu no trabalho. Conta em voz alta: a situação, a tarefa, o que você fez, o resultado. Grava e escuta. Você vai se surpreender com o quanto já fez na vida.",
+  },
+  m12: {
+    ola: "Oi! Você conseguiu o emprego, e agora começa outra aventura: o e-mail, a reunião, a conversa do cafezinho. No trabalho, tão importante quanto o que você diz é o jeito de dizer. Hoje a gente vai aprender esse jeito: direto, mas gentil.",
+    f: [
+      ["Você mandou um e-mail na semana passada e ninguém respondeu. Como cobrar sem parecer chato?", "“Following up” é dar seguimento. E esse “just” no começo é o que tira a cobrança da frase. É como dizer: ó, só passando pra lembrar.", "“Faire un suivi” é dar seguimento. É a forma elegante de cobrar. E repara no “courriel”: no Québec, ninguém escreve e-mail."],
+      ["Vai mandar um arquivo? Segue o relatório em anexo:", "“Please find attached” é um pouco formal, mas funciona sempre. Entre colegas, dá pra dizer só “here's the report”.", "“En pièce jointe” é em anexo. É a frase padrão, pode usar sem medo com chefe, com cliente, com todo mundo."],
+      ["Deu um conflito na agenda. Dá pra passar a reunião pra quinta?", "“Push” aqui é empurrar pra frente. É super natural. E olha o “could we” fazendo o trabalho da educação de novo.", "“Déplacer” é mudar de lugar, mudar de data. E esse “on” é a gente. Será que a gente poderia? Bem natural entre colegas."],
+      ["Vai tirar uma folga na sexta? Avisa assim:", "“Booking off” é uma expressão bem canadense. Se você disser isso pra um americano, ele talvez estranhe. Aqui, todo mundo entende.", "“Prendre congé” é tirar folga. E o “vendredi prochain” é a sexta que vem. Simples assim."],
+      ["Acordou mal? Avisa cedo, sem drama:", "“I won't be in” é não vou aparecer no trabalho. Não precisa dar detalhe do que você tem. Aqui, até soa estranho explicar demais.", "“Je ne rentrerai pas” quer dizer não vou trabalhar. No Québec, “rentrer” é usado pra entrar no trabalho. Não precisa dar detalhes."],
+      ["Você demorou pra responder alguém. Um pedido de desculpa curtinho resolve:", "“Late reply” é resposta atrasada. Uma linha só, e vai direto ao assunto. Não precisa contar o motivo.", "Se você é mulher, escreve “désolée”, com um e a mais. Uma linha só, e vai direto ao assunto."],
+      ["E como terminar um e-mail? Com a porta aberta:", "“Let me know” é me avisa. Você vai ver essa frase no fim de quase todo e-mail. É o nosso qualquer coisa, estou à disposição.", "“N'hésite pas” é não hesite. Repara no “tu”: aqui, colegas se tratam por tu bem rápido, até com a chefia."],
+      ["Pra fechar, agradece antes de receber:", "“In advance” é adiantado. Cuidado só com o tom: se o pedido é grande, a pessoa pode achar que você já deu como certo. Pra coisa pequena, é perfeito.", "“À l'avance” é adiantado, do jeito daqui. Na França escrevem “d'avance”. Os dois estão certos."],
+    ],
+    en: {
+      regra: "No trabalho, um pedido direto demais soa como bronca. Então o inglês coloca umas almofadas na frase. “Would you mind”, você se importaria. “I was wondering if”, eu estava pensando se. E depois de “mind”, o verbo vem com ing: “would you mind sending”. Ouve:",
+      erro: "Aqui tem dois ajustes numa frase só. Primeiro, a almofada: “could you”. Segundo, o prazo. Até sexta, quando é prazo final, é “by”. “Until” é pra coisa que continua acontecendo até lá. Fica assim:",
+      vida: "Agora, um segredo do escritório. Quando o chefe diz isto está ótimo, talvez a gente pudesse mudar uma coisinha, ele não está sugerindo. Ele está pedindo pra mudar. Presta atenção no que vem depois do “maybe”.",
+    },
+    fr: {
+      regra: "Pra pedir sem mandar, o francês usa o condicional, igual ao nosso poderia, gostaria. “Pourriez-vous”, “j'aimerais”, “serait-il possible de”. Aprende esses três, e você dá conta de qualquer e-mail. Ouve:",
+      erro: "São dois ajustes aqui. Primeiro, troca a ordem pelo poderia. Depois, o prazo: até sexta, como prazo final, é “d'ici vendredi”. O “jusqu'à” é pra algo que dura até lá. Assim:",
+      vida: "No Québec, o francês é a língua do trabalho, por lei. Por isso até as palavras de informática têm versão em francês: “courriel”, “clavardage”. Usar essas palavras mostra respeito, e as pessoas reparam.",
+    },
+    fim: "Exercício de hoje: pega um e-mail que você já escreveu em português e reescreve no idioma novo, em três linhas. O pedido, o prazo, o obrigado. Curto é bom. Aqui, e-mail curto é sinal de respeito pelo tempo do outro. Até mais!",
+  },
+  m13: {
+    ola: "Oi! Vamos falar dele, o grande personagem do Canadá: o inverno. Ele dá medo, eu sei. Mas também é o assunto preferido de todo mundo. Vizinho, colega, motorista de táxi. Quem sabe falar do tempo, nunca fica sem conversa. Coloca o casaco e vem!",
+    f: [
+      ["Você sai de casa e o rosto dói. Menos trinta, com a sensação térmica:", "“Windchill” é a sensação térmica com o vento. É esse número que importa pra você se vestir, e não o do termômetro.", "“Facteur vent” é a sensação térmica com o vento. E é “il fait”: ele faz menos trinta. O tempo, em francês, sempre faz."],
+      ["Então alguém que gosta de você vai dizer: se agasalha, está um gelo lá fora!", "“Bundle up” é se embrulhar inteiro: touca, luva, cachecol. É uma frase carinhosa, de mãe, de amigo. Você vai ouvir muito.", "“Frette” é mais frio que frio. É a palavra do Québec pra quando está de doer. Usa numa conversa, e você vai ganhar um sorriso na hora."],
+      ["Se você tem carro, vai te perguntar isso em novembro. Já colocou os pneus de inverno?", "Repara: “put on”, colocar, e o “on” foi parar lá no fim da frase. Pneu de inverno não é luxo, é o que faz o carro parar no gelo.", "“Poser” é colocar, instalar. E no Québec é lei: de primeiro de dezembro a quinze de março, tem que ter pneu de inverno."],
+      ["Na calçada, alguém avisa: cuidado, está escorregadio!", "“Icy” vem de “ice”, gelo. O perigo é aquele gelo transparente, que você nem vê. Anda que nem pinguim: passinhos curtos.", "“Glissant” é escorregadio. O perigo é aquele gelo transparente, que você nem enxerga. Anda que nem pinguim, com passinhos curtos."],
+      ["E tem dia que a cidade para. Não tem aula, por causa da tempestade:", "“Because of” é por causa de. As crianças adoram essa frase! Elas chamam de “snow day”, o dia da neve.", "“À cause de” é por causa de. As crianças adoram essa frase! Elas chamam de “journée de tempête”."],
+      ["A vida continua, e o lixo também. O reciclável sai na terça à noite:", "“Goes out” é vai pra fora. Cada bairro tem o seu dia. Pergunta pro vizinho, é uma ótima desculpa pra puxar conversa.", "“On sort le bac”: a gente põe a caixa pra fora. Cada bairro tem seu dia. Pergunta pro vizinho, é uma ótima desculpa pra conversar."],
+      ["Mas inverno também é festa! Quer patinar neste fim de semana?", "“Skating” é patinar no gelo. Muitas cidades têm pista de graça. E ninguém liga se você cair, todo mundo cai. Vai!", "“Patiner” é patinar, e fim de semana no Québec é “fin de semaine”. Muitas pistas são de graça. E ninguém liga se você cair!"],
+      ["E quando o verão chegar, a gente comemora:", "O dia do Canadá é primeiro de julho. Tem fogos, música, todo mundo de vermelho. É o seu dia também, viu?", "Vinte e quatro de junho é a festa do Québec, a “Saint-Jean”. Primeiro de julho é o dia do Canadá. No Québec, a de junho é a mais animada."],
+    ],
+    en: {
+      regra: "Em português, a gente diz está nevando, e ninguém pergunta quem. O inglês precisa de alguém ali, então ele inventa um “it”. “It's snowing”, “it's cold”. E pra puxar conversa, termina com uma perguntinha: “isn't it?”. É o nosso né? Aliás, muito canadense usa “eh?”, que é a mesma coisa. Ouve:",
+      erro: "Então você já sabe o que falta nesta frase, né? Falta o “it”. Parece um detalhe, mas sem ele a frase fica sem cabeça. Diz assim:",
+      vida: "Em muita cidade, limpar a neve da calçada na frente de casa é obrigação de quem mora ali, com prazo e com multa. Então, no primeiro inverno, compra a pá antes da neve. Depois da primeira nevasca, elas somem das lojas.",
+    },
+    fr: {
+      regra: "O tempo, em francês, faz. “Il fait froid”, “il fait chaud”. Neve e chuva são especiais, têm verbo só pra elas: “il neige”, “il pleut”. E pra puxar conversa, termina com “hein?”, que é o nosso né? Olha:",
+      erro: "Se você disser “il est froid”, a pessoa vai procurar o que está frio: a sopa, o café. Pro tempo, é sempre “il fait”:",
+      vida: "Um conselho de quem conhece o inverno: se veste em camadas. Uma que esquenta, uma que protege do vento, e tira conforme entra nos lugares. Dentro de casa, no Canadá, é quentinho. Muita gente anda de camiseta em janeiro!",
+    },
+    fim: "Treino gostoso pra essa semana: todo dia de manhã, olha pela janela e diz como está o tempo. Uma frase. E se quiser caprichar, termina com aquela perguntinha. Você acabou de aprender a puxar assunto com qualquer canadense. Até!",
+  },
+  m14: {
+    ola: "Oi! Hoje a gente sobe um degrau. Você já sabe se virar, agora vai aprender a convencer. Dar opinião, discordar com elegância, fechar um argumento. É o que as provas pedem, e é o que faz a sua voz contar numa reunião. Vamos com calma, peça por peça.",
+    f: [
+      ["Tudo começa com a sua posição, clara, na primeira frase. Na minha opinião:", "“In my opinion”, vírgula, e a sua ideia. Não enrola. Quem está ouvindo quer saber de que lado você está logo de cara.", "“À mon avis” é na minha opinião. Uma pausinha, e a sua ideia. Quem avalia quer saber a sua posição logo de cara."],
+      ["Mas quem pensa bem, olha os dois lados. Por um lado, por outro lado:", "É uma dupla: se você abriu com “on the one hand”, tem que fechar com “on the other hand”. Deixar no meio do caminho tira ponto.", "“D'une part”, “d'autre part”. É uma dupla: abriu a primeira, tem que fechar com a segunda. Deixar pela metade tira ponto."],
+      ["Quando você tem certeza, mostra. Eu acredito firmemente:", "“Strongly” é fortemente. Dá peso. Mas usa uma vez só no seu texto. Se tudo é muito importante, nada é importante.", "“Je suis convaincu”, ou “convaincue”, se você é mulher. Dá peso, mas usa uma vez só. Se tudo é muito forte, nada é forte."],
+      ["E como discordar sem brigar? Primeiro você reconhece, depois discorda:", "“While”, aqui, é embora. Você mostra que ouviu, e só depois vira a mesa. Isso é muito canadense, e nota alta nas provas.", "“Bien que” é embora, e puxa o subjuntivo: “je comprenne”. Os avaliadores do TEF e do TCF adoram ver isso no lugar certo."],
+      ["Argumento sem exemplo não para em pé. Por exemplo, na minha cidade:", "“For instance” é a mesma coisa que “for example”. Ter os dois na manga evita repetição. E exemplo da sua vida é sempre o mais fácil de contar.", "“Par exemple”, igual ao português. E usa a sua vida, a sua cidade. Exemplo pessoal é sempre mais fácil de contar."],
+      ["Agora vem uma ponte elegante. Dito isso, existem desvantagens:", "“That being said” é um dito isso. Serve pra virar a conversa com suavidade. Se decorar só um conector hoje, decora este.", "“Cela dit” é dito isso. Serve pra virar a conversa com suavidade. Se for decorar um conector só hoje, decora este."],
+      ["Quer empilhar mais um argumento? Além disso:", "“Furthermore” é mais formal, bom pra texto. Falando, você pode usar “also”, ou “on top of that”.", "“De plus” é além disso. É curtinho, e funciona no texto e na fala."],
+      ["E no final, você amarra tudo. Resumindo:", "“To sum up” avisa que você está fechando. E olha o “I would”: eu recomendaria. Recomendar com delicadeza soa mais seguro, não menos.", "“En somme” avisa que você está fechando. E o “je recommanderais”, no condicional, é uma recomendação elegante."],
+    ],
+    en: {
+      regra: "Pensa no seu argumento como uma casinha: opinião, razão, exemplo, conclusão. Quatro paredes. E pra mostrar contraste, escolhe: “however” liga duas frases separadas. “Although” fica dentro de uma frase só. Os dois querem dizer mais ou menos a mesma coisa, mas moram em lugares diferentes. Ouve:",
+      erro: "Em português a gente diz embora seja caro, mas vale a pena, e ninguém reclama. Em inglês, “although” e “but” não ficam na mesma frase. Escolhe um:",
+      vida: "Canadense raramente diz você está errado. Ele diz: posso estar enganado, mas. Ou então: não sei se concordo. Isso, traduzindo, é um não bem claro. Aprende a ouvir essas frases, e aprende a usar também.",
+    },
+    fr: {
+      regra: "Depois de “bien que”, embora, e de “il est important que”, é importante que, vem o subjuntivo. E você já faz isso em português: embora seja caro. A gente não diz embora é caro. Então confia no seu ouvido: onde o português pede seja, o francês costuma pedir “soit”. Ouve:",
+      erro: "Olha o que acontece quando a gente esquece. É como dizer embora é caro. Dói no ouvido, né? Pra eles, também dói. Fica assim:",
+      vida: "Nas provas, a nota sobe quando você reconhece o outro lado antes de defender o seu. Prepara três conectores de cada tipo: pra somar, pra contrastar, e pra concluir. Nove palavrinhas, e você monta qualquer resposta.",
+    },
+    fim: "Pra praticar, escolhe uma opinião polêmica, tipo abacaxi na pizza. Sério! Defende em um minuto: opinião, razão, exemplo, conclusão. Se você consegue defender abacaxi na pizza, consegue defender qualquer coisa na prova. Até a próxima!",
+  },
+  m15: {
+    ola: "Oi! Hoje é a aula mais divertida. A gente vai falar do jeito que as pessoas falam de verdade, na cozinha, no bar, no grupo do trabalho. Você não precisa usar tudo. Mas quando entender uma dessas no meio de uma conversa, vai sentir que faz parte. E essa sensação é maravilhosa.",
+    f: [
+      ["Alguém está saindo de casa, e está um gelo. Pega a touca!", "“Toque” é a touca de lã. Só no Canadá se chama assim. E “grab” é pegar rapidinho, a caminho da porta.", "“Tuque” é a touca. E olha o “frette” aí de novo, bem do Québec. “Mets” é põe, veste."],
+      ["Precisa de leite, de pão, de última hora? Vou ali na lojinha da esquina:", "“Corner store” é aquela lojinha que tem de tudo e salva a vida da gente. Literalmente, a loja da esquina.", "“Dépanneur” é a lojinha que quebra o seu galho. Vem de “dépanner”, tirar do aperto. Quem é de Montréal chama só de “dep”."],
+      ["Alguém pede desculpa por uma bobagem. Sem problema, né!", "Aí está o famoso “eh”! Ele é o nosso né: chama o outro pra concordar. Usa com carinho, que ele é quase um símbolo nacional.", "“Pas de trouble” é sem problema. Tem uma palavra do inglês no meio, e é assim mesmo que se fala por aqui."],
+      ["Fim de semana chegando, e você vai às compras:", "“Go shopping” é fazer compras, passear em loja. Pra compra de mercado, se diz outra coisa: “get groceries”.", "“Magasiner” vem de “magasin”, loja. Na França, diriam “faire du shopping”. Ironia, né? O Québec é que fala mais francês."],
+      ["Foi um dia longo. Estou só o pó:", "“Wiped” vem de “wipe”, passar um pano. É como se tivessem passado um pano em você e apagado tudo. Ótima imagem.", "“Brûlé” é queimado. É como se a sua bateria tivesse queimado. Se você é mulher, escreve “brûlée”, e o som é o mesmo."],
+      ["O filme não acaba nunca. Que chato!", "“Boring” é chato. Só cuidado: “boring” é a coisa. Se você está sentindo tédio, é “I'm bored”. Se disser “I'm boring”, está dizendo que a pessoa chata é você!", "“Plate” aqui é chato, sem graça. E esse “donc ben” é um reforço, tipo muito, demais. É bem falado, não vai pro e-mail."],
+      ["Tem dia que a paciência acaba. Estou de saco cheio!", "“Fed up” é farto. Pra dizer de quê, usa “with”: “I'm fed up with this weather”. Todo mundo diz isso lá por março.", "“Tanné” é farto, cansado de alguma coisa. Lá por março, você vai ouvir “je suis tanné de l'hiver” em cada esquina."],
+      ["Te chamaram pra sair, mas hoje não. Não estou a fim:", "“Feel like” é estar com vontade de. “I feel like pizza” não é eu me sinto uma pizza, tá? É estou com vontade de pizza.", "“Ça me tente pas”: isso não me tenta. Sumiu o “ne”, porque na fala ele some mesmo. Escrevendo, você coloca de volta."],
+      ["Um amigo está passando por uma fase difícil. Dá uma força:", "“Hang in there”: se segura aí. É o nosso aguenta firme. Quando alguém te disser isso, é carinho.", "“Lâche pas”: não solta. É o nosso não desiste. É uma das frases mais bonitas do Québec, e eu digo ela pra você também."],
+      ["Olha pela janela: está caindo o mundo!", "“Pouring” é despejando, como quem vira um balde. Na escola ensinam aquela dos gatos e cachorros, mas quase ninguém fala. Fala “it's pouring”.", "Essa é maravilhosa: chove tanto que dá pra beber em pé. Imagina a cena. Você não esquece mais."],
+      ["E a última, pra negar com força. De jeito nenhum:", "“Not at all”: na fala, tudo se gruda e vira uma palavra só. Também serve de resposta gentil. Você se incomoda? “Not at all!”", "“Pantoute”! Vem de “pas en tout”, falado depressa. É de jeito nenhum. Solta um “pas pantoute” e veja a reação das pessoas."],
+    ],
+    en: {
+      regra: "Expressão não se traduz palavra por palavra. “Give” é dar, “up” é pra cima, e “give up” é desistir. Não tem lógica nenhuma. Por isso, não estuda lista: aprende cada uma dentro de uma frase, com uma cena na cabeça. É assim que criança aprende. Ouve:",
+      erro: "Essa toca no coração. Sentir saudade não se monta juntando sentir e falta. É uma palavra só: “miss”. E você vai precisar dela:",
+      vida: "Quando alguém diz a gente devia tomar um café qualquer dia, nem sempre é um convite. Às vezes é só simpatia. Quer que aconteça? Propõe o dia: que tal quinta? Aí sim, vira café de verdade.",
+    },
+    fr: {
+      regra: "No Québec, você vai ouvir um “tu” sobrando no meio da pergunta. “J'ai-tu le temps?”. Esse “tu” não é você, é só uma marquinha de pergunta. Entender já é ótimo. Na prova, você usa o francês padrão. Na cozinha com os amigos, vale tudo. Ouve:",
+      erro: "Pra dizer que sente saudade, o francês vira a frase do avesso. Não sou eu que sinto falta da família. É a família que me faz falta. É bonito, se você pensar bem:",
+      vida: "Em loja, com colegas, o “tu” aparece rápido, e é simpatia. Mas com pessoas mais velhas, e no serviço público, começa com “vous”. Ninguém nunca ficou bravo por ser tratado com respeito.",
+    },
+    fim: "Olha só onde você chegou! Escolhe uma expressão de hoje, só uma, e usa ela três vezes essa semana, nem que seja em voz baixa, só pra você. E lembra do que a gente aprendeu: não desiste. Eu estou aqui sempre que você precisar.",
+  },
+};

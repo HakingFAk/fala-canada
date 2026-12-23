@@ -12,6 +12,8 @@ A tutora de IA, Clara, **conversa por voz como num telefonema**: você toca em I
 
 São 15 lições em cada idioma, com vídeo-aula, explicação da regra, erro típico de brasileiros, dica cultural, frases com áudio, diálogo, ligação sobre o tema e teste. Também há teste de nível, simulados e revisão espaçada.
 
+Nas vídeo-aulas, a professora **explica cada frase em português** e fala os exemplos em inglês ou francês, com voz gravada. A voz é sintética, feita com um modelo aberto; veja [web/voz](web/voz/README.md).
+
 ## Como usar
 
 1. Abra o link do app no navegador: Chrome no Android ou no computador, Safari no iPhone.

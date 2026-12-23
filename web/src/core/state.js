@@ -3,8 +3,8 @@ import { dayKey, streakOf } from "./days";
    3. ESTADO E ARMAZENAMENTO (localStorage, prefixo fc_)
    ====================================================================== */
 export const store={get(k,d){try{const v=localStorage.getItem("fc_"+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem("fc_"+k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem("fc_"+k)}catch(e){}}};
-export const PERSIST=["lang","model","effort","level","voice","male","rate","opts","errors","scen","goal","examDate","lessons","srs","days","tlog","pron","est","turns","costTotal","onb","guia"];
-export const DEF={lang:"en",model:"claude-opus-5-5",effort:"low",level:"B1",voice:{en:"",fr:"",pt:""},male:false,rate:1,opts:{fix:true,rep:true,tr:false,auto:true},errors:[],scen:"landing",
+export const PERSIST=["lang","model","effort","level","voice","male","gravada","rate","opts","errors","scen","goal","examDate","lessons","srs","days","tlog","pron","est","turns","costTotal","onb","guia"];
+export const DEF={lang:"en",model:"claude-opus-5-5",effort:"low",level:"B1",voice:{en:"",fr:"",pt:""},male:false,gravada:true,rate:1,opts:{fix:true,rep:true,tr:false,auto:true},errors:[],scen:"landing",
   goal:{en:"fsw",fr:"frdraw"},examDate:"",lessons:{en:{},fr:{}},srs:{en:{},fr:{}},days:[],tlog:{d:"",k:[]},pron:[],est:{en:{},fr:{}},turns:{en:0,fr:0},costTotal:0,onb:false,guia:{en:{},fr:{}}};
 /* cópia profunda simples (structuredClone não existe em Safari antigo) */
 export const clone=v=>JSON.parse(JSON.stringify(v));

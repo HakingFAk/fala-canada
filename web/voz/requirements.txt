@@ -1,0 +1,4 @@
+voxcpm
+faster-whisper
+librosa
+num2words

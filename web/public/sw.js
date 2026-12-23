@@ -4,7 +4,9 @@
  * - Nada de outros sites passa por aqui: chamadas ao servidor da tutora e ao Hugging Face
  *   seguem direto, sem cache (o modelo de fonemas tem cache próprio do navegador).
  */
-const CACHE = "fc-app-v4";
+const CACHE = "fc-app-v5";
+/* gravações das aulas: ficam guardadas mesmo quando o app é atualizado (o ?v= muda se forem regravadas) */
+const VOZ = "fc-voz-v1";
 
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(["./", "./manifest.webmanifest", "./icon-192.png"])).then(() => self.skipWaiting()));
@@ -44,7 +46,7 @@ self.addEventListener("fetch", (e) => {
         fetch(req).then((res) => {
           if (res.ok && res.type === "basic") {
             const copy = res.clone();
-            caches.open(CACHE).then((c) => c.put(req, copy));
+            caches.open(url.pathname.includes("/voz/") ? VOZ : CACHE).then((c) => c.put(req, copy)).catch(() => {});
           }
           return res;
         }),
