@@ -53,6 +53,13 @@ def ouvir(ouvido, ys, l):
         j.append(i); tam += d
     fecha(); return [t.strip() for t in saida]
 
+def pausado(y, t, l):
+    """quem está aprendendo precisa de tempo: frase em inglês/francês rápida demais é esticada até 25%"""
+    c = len(t) / (len(y) / 48000 - 0.17)
+    if l == "pt" or len(t) < 18 or c <= 18: return y
+    r = subprocess.run(["ffmpeg", "-v", "error", "-f", "f32le", "-ar", "48000", "-ac", "1", "-i", "-", "-af", f"atempo={max(0.75, 18 / c):.3f}", "-f", "f32le", "-"], input=y.astype(np.float32).tobytes(), capture_output=True, check=True)
+    return np.frombuffer(r.stdout, np.float32).copy()
+
 def main():
     a = argparse.ArgumentParser(); a.add_argument("--refs", required=True); a.add_argument("--saida", required=True)
     a.add_argument("--onde", default="aula,licao,guia,gramatica,prova,som"); a.add_argument("--limite-min", type=float, default=115)
@@ -73,7 +80,7 @@ def main():
             pegos = {x[0]["id"] for x in lote}; fila = [x for x in fila if x[0]["id"] not in pegos]
             if (time.time() - t0) / 60 > o.limite_min: print("tempo esgotado", flush=True); return
             ti = time.time(); ondas = gerar(m, vozes[v[0] + ("2" if v[1] else "")], [para_voz(x[0]["t"], v[0]) for x in lote], steps=o.passos)
-            tg = time.time(); prontas = [acabamento(w) if w is not None else None for w in ondas]
+            tg = time.time(); prontas = [pausado(acabamento(w), x[0]["t"], v[0]) if w is not None else None for x, w in zip(lote, ondas)]
             textos = ouvir(ouvido, prontas, v[0]); print(f"   geração {tg-ti:.0f}s · conferência {time.time()-tg:.0f}s", flush=True)
             for (f, n), y, ouvi in zip(lote, prontas, textos):
                 nota = 0.0
